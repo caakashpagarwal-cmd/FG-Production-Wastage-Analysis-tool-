@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FG Production & Wastage Analysis | Barflex Polyfilms | Maars & Associates</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary:#1a3a5c; --accent:#c9a84c; --accent2:#e8d5a3;
+  --bg:#f4f6fa; --card:#fff; --border:#dde3ec; --text:#1e2d3d; --muted:#6b7c93;
+  --green:#1e7a4a; --red:#c0392b; --orange:#d97706; --blue:#1d5fa8;
+  --lgr:#d1fae5; --lre:#fee2e2; --lor:#fef3c7; --lbl:#dbeafe;
+  --shadow:0 2px 10px rgba(26,58,92,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+
+/* HEADER */
+.hdr{background:var(--primary);color:#fff;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--accent);}
+.hdr-l h1{font-size:17px;font-weight:700;letter-spacing:.4px;}
+.hdr-l p{font-size:10.5px;opacity:.7;margin-top:2px;}
+.hdr-r{text-align:right;font-size:10.5px;opacity:.8;}
+.hdr-r strong{display:block;font-size:12.5px;color:var(--accent2);}
+
+/* TABS */
+.nav{background:var(--primary);padding:0 22px;display:flex;gap:1px;border-bottom:2px solid var(--accent);}
+.tab{padding:8px 16px;color:rgba(255,255,255,.6);cursor:pointer;font-size:11.5px;font-weight:600;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab:hover{color:#fff;}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+
+/* MAIN */
+.main{padding:18px 22px;}
+.sec{display:none;}.sec.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.ctitle{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--accent);padding-bottom:7px;display:flex;align-items:center;gap:6px;}
+.ctitle span{color:var(--accent);font-size:15px;}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* KPI */
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;border-left:4px solid var(--primary);box-shadow:var(--shadow);}
+.kpi.gr{border-left-color:var(--green);} .kpi.re{border-left-color:var(--red);} .kpi.or{border-left-color:var(--orange);} .kpi.bl{border-left-color:var(--blue);} .kpi.gd{border-left-color:var(--accent);}
+.klbl{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.kval{font-size:21px;font-weight:700;color:var(--primary);margin:4px 0 2px;}
+.ksub{font-size:9.5px;color:var(--muted);}
+
+/* TABLES */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:11.5px;}
+th{background:var(--primary);color:#fff;padding:7px 9px;text-align:left;font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.3px;}
+th.r{text-align:right;}
+td{padding:6px 9px;border-bottom:1px solid #eef1f6;white-space:nowrap;}
+td.r{text-align:right;}
+tr:hover td{background:#f0f4ff;}
+tr.tot td{background:var(--primary);color:#fff;font-weight:700;}
+tr.sub td{background:#e6eef8;font-weight:700;color:var(--primary);}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9.5px;font-weight:700;}
+.b-gr{background:var(--lgr);color:var(--green);}
+.b-re{background:var(--lre);color:var(--red);}
+.b-or{background:var(--lor);color:var(--orange);}
+.b-bl{background:var(--lbl);color:var(--blue);}
+
+/* BARS */
+.bars{display:flex;flex-direction:column;gap:7px;}
+.br{display:flex;align-items:center;gap:8px;}
+.bl{width:140px;font-size:10.5px;font-weight:600;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;}
+.bt{flex:1;background:#e8ecf4;border-radius:4px;height:16px;overflow:hidden;}
+.bf{height:100%;border-radius:4px;transition:width .5s;}
+.bf.pr{background:var(--primary);} .bf.re{background:var(--red);} .bf.gr{background:var(--green);} .bf.or{background:var(--orange);} .bf.gd{background:var(--accent);} .bf.bl{background:var(--blue);}
+.bv{width:70px;font-size:10.5px;font-weight:700;color:var(--primary);flex-shrink:0;text-align:right;}
+
+/* UPLOAD */
+.uarea{border:2px dashed var(--accent);border-radius:8px;padding:24px;text-align:center;background:#fffdf5;cursor:pointer;transition:background .2s;}
+.uarea:hover{background:#fff8e7;}
+.uarea h3{font-size:13px;color:var(--primary);margin-bottom:5px;}
+.uarea p{font-size:10.5px;color:var(--muted);}
+
+/* BUTTONS */
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:11.5px;font-weight:700;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.bp{background:var(--primary);color:#fff;} .bp:hover{background:#0f2540;}
+.ba{background:var(--accent);color:#fff;} .ba:hover{background:#b8933e;}
+.bg{background:var(--green);color:#fff;} .bg:hover{background:#155a38;}
+.bo{background:transparent;border:1.5px solid var(--primary);color:var(--primary);} .bo:hover{background:var(--primary);color:#fff;}
+.bsm{padding:5px 11px;font-size:10.5px;}
+
+/* ALERTS */
+.alert{border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:11.5px;display:flex;align-items:flex-start;gap:8px;}
+.a-re{background:var(--lre);border-left:4px solid var(--red);color:#7f1d1d;}
+.a-or{background:var(--lor);border-left:4px solid var(--orange);color:#78350f;}
+.a-gr{background:var(--lgr);border-left:4px solid var(--green);color:#14532d;}
+.ai{font-size:14px;line-height:1;}
+
+/* DEPT CARDS */
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px;}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;border-top:3px solid var(--primary);box-shadow:var(--shadow);}
+.dc-name{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:8px;}
+.dc-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:4px;}
+.dc-label{color:var(--muted);}
+.dc-val{font-weight:700;}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.fgrp{display:flex;flex-direction:column;gap:3px;}
+.fgrp label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+input,select{border:1px solid var(--border);border-radius:5px;padding:6px 9px;font-size:11.5px;color:var(--text);background:#fff;outline:none;width:100%;transition:border .2s;}
+input:focus,select:focus{border-color:var(--primary);}
+
+/* NOTICE */
+.notice{background:var(--lbl);border:1px solid #93c5fd;border-radius:6px;padding:10px 14px;font-size:11.5px;color:#1e3a8a;margin-bottom:14px;}
+
+/* MODE SELECTOR */
+.mode-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.mode-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.mode-options{display:flex;gap:8px;flex-wrap:wrap;}
+.mode-btn{padding:7px 18px;border-radius:20px;border:2px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.mode-btn:hover{border-color:var(--accent);color:var(--primary);}
+.mode-btn.selected{background:var(--primary);border-color:var(--primary);color:#fff;}
+.mode-btn.selected .mode-dot{background:#fff;}
+.mode-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);}
+.mode-btn.selected.m-prod .mode-dot{background:var(--accent);}
+.mode-btn.selected.m-waste .mode-dot{background:#f87171;}
+.mode-btn.selected.m-both .mode-dot{background:#6ee7b7;}
+.mode-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--lbl);color:var(--blue);font-weight:700;margin-left:4px;}
+
+/* PRINT */
+@media print{.nav,.btnrow,.btn,.mode-bar{display:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <h1>📦 FG Production & Wastage Analysis — Barflex Polyfilms</h1>
+    <p>Daily Production Register (PARAMJEET) | Department-wise Wastage | Target vs Actual | Virtual CFO MIS</p>
+  </div>
+  <div class="hdr-r">
+    <strong>Maars & Associates</strong>
+    CA Akash Agarwal &nbsp;|&nbsp; 8799999935<br>Chartered Accountants, Surat
+  </div>
+</div>
+
+<!-- MODE SELECTOR BAR -->
+<div class="mode-bar">
+  <span class="mode-label">📌 Processing Mode:</span>
+  <div class="mode-options">
+    <div class="mode-btn m-prod selected" id="mode-prod" onclick="setMode('production')">
+      <div class="mode-dot"></div> Production Only
+      <span class="mode-tag">FG Register</span>
+    </div>
+    <div class="mode-btn m-waste" id="mode-waste" onclick="setMode('wastage')">
+      <div class="mode-dot"></div> Wastage Only
+      <span class="mode-tag">Dept-wise</span>
+    </div>
+    <div class="mode-btn m-both" id="mode-both" onclick="setMode('both')">
+      <div class="mode-dot"></div> Production + Wastage
+      <span class="mode-tag">Combined</span>
+    </div>
+  </div>
+  <span id="mode-desc" style="font-size:11px;color:var(--muted);margin-left:6px;">Tabs shown: Production · Target vs Actual · Monthly Trend · Insights · Export</span>
+</div>
+
+<div class="nav" id="main-nav">
+  <div class="tab active" onclick="sw('upload')">📁 Upload Data</div>
+  <div class="tab tab-prod" onclick="sw('production')">🏭 Production</div>
+  <div class="tab tab-waste" onclick="sw('wastage')" style="display:none">⚠️ Wastage — Dept-wise</div>
+  <div class="tab tab-prod" onclick="sw('targets')">🎯 Target vs Actual</div>
+  <div class="tab tab-prod" onclick="sw('trend')">📈 Monthly Trend</div>
+  <div class="tab" onclick="sw('insights')">💡 Insights & Alerts</div>
+  <div class="tab" onclick="sw('export')">📤 Export</div>
+</div>
+
+<div class="main">
+
+<!-- ========== UPLOAD ========== -->
+<div class="sec active" id="tab-upload">
+
+  <div class="notice" id="upload-notice">
+    ℹ️ <strong>Mode: Production Only.</strong> Upload the <strong>FINISHED_GOODS_REPORT</strong> (PARAMJEET sheet). Change the Processing Mode above to also include wastage analysis.
+  </div>
+
+  <!-- PRODUCTION UPLOAD PANEL -->
+  <div id="panel-fg" class="card">
+    <div class="ctitle"><span>🏭</span> FG Production Register — FINISHED_GOODS_REPORT.xlsx</div>
+    <div class="uarea" onclick="document.getElementById('fg-file').click()">
+      <div style="font-size:32px;margin-bottom:8px">📋</div>
+      <h3>Click to Upload — FINISHED_GOODS_REPORT</h3>
+      <p>Sheet: <strong>PARAMJEET - DAILY PRODUCTION RE</strong><br>
+      Reads: DATE · CO-EX (R/P) · LAMINATE (R/P) · PVC · WPP BAGS<br>
+      Targets: TARGET CO-EX / LAMINATE / PVC / WPP · Total Production (ROLL &amp; POUCHING)</p>
+    </div>
+    <input type="file" id="fg-file" accept=".xlsx,.xls" style="display:none" onchange="loadFGFile(event)">
+    <p id="fg-status" style="margin-top:8px;font-size:11.5px;color:var(--green);font-weight:600;"></p>
+  </div>
+
+  <!-- WASTAGE UPLOAD PANEL -->
+  <div id="panel-wd" class="card" style="display:none">
+    <div class="ctitle"><span>⚠️</span> Department-wise Wastage — WASTE_DATA_DEPARTMENT_WISE.xlsx</div>
+    <div class="uarea" onclick="document.getElementById('wd-file').click()">
+      <div style="font-size:32px;margin-bottom:8px">📊</div>
+      <h3>Click to Upload — WASTE_DATA_DEPARTMENT_WISE</h3>
+      <p>Reads <strong>5 department sheets</strong>:<br>
+      EXTRUSION · PRINTING/LAMINATION/SLITTING · POUCHING · PVC · WPP<br>
+      Fields: Qty Produced · Wastage Qty · Wastage % · Max Allowed % · Variance · 30-Day Avg · Reasons</p>
+    </div>
+    <input type="file" id="wd-file" accept=".xlsx,.xls" style="display:none" onchange="loadWDFile(event)">
+    <p id="wd-status" style="margin-top:8px;font-size:11.5px;color:var(--green);font-weight:600;"></p>
+  </div>
+
+  <!-- WHAT WILL BE GENERATED -->
+  <div class="card" id="mode-output-preview">
+    <div class="ctitle"><span>📋</span> What Will Be Generated — Based on Selected Mode</div>
+    <div id="mode-output-content"></div>
+  </div>
+
+  <div class="card" id="data-preview" style="display:none">
+    <div class="ctitle"><span>✅</span> Data Loaded — Summary</div>
+    <div id="preview-content"></div>
+  </div>
+</div>
+
+<!-- ========== PRODUCTION ========== -->
+<div class="sec" id="tab-production">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><h2 style="font-size:14px;font-weight:700;color:var(--primary)">Production Analysis Dashboard</h2>
+    <p style="font-size:11px;color:var(--muted)">CO-EX / Laminate / PVC / WPP — Roll & Pouching</p></div>
+    <button class="btn bp bsm" onclick="renderAll()">🔄 Refresh</button>
+  </div>
+
+  <div id="prod-kpis" class="g4" style="margin-bottom:14px;"></div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle"><span>📊</span> Production by Process (Total Qty)</div>
+      <div class="bars" id="proc-chart"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>📦</span> Roll vs Pouching Split</div>
+      <div id="roll-pouch-chart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📅</span> Month-wise Production Summary</div>
+    <div class="tw">
+      <table id="monthly-prod-tbl">
+        <thead><tr>
+          <th>Month</th>
+          <th class="r">CO-EX Total</th><th class="r">Laminate Total</th>
+          <th class="r">PVC Total</th><th class="r">WPP Total</th>
+          <th class="r">Total ROLL</th><th class="r">Total POUCHING</th>
+          <th class="r">Grand Total</th><th class="r">Production Days</th>
+        </tr></thead>
+        <tbody id="monthly-prod-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📋</span> Daily Production Detail</div>
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="fgrp" style="min-width:130px"><label>Month Filter</label><select id="f-month" onchange="renderDailyTable()"><option value="">All Months</option></select></div>
+    </div>
+    <div class="tw">
+      <table id="daily-tbl">
+        <thead><tr>
+          <th>Date</th>
+          <th class="r">CO-EX (Roll)</th><th class="r">Lam (Roll)</th>
+          <th class="r">CO-EX (Pouch)</th><th class="r">Lam (Pouch)</th>
+          <th class="r">PVC</th><th class="r">WPP</th>
+          <th class="r">Total ROLL</th><th class="r">Total POUCH</th>
+          <th class="r">Grand Total</th>
+        </tr></thead>
+        <tbody id="daily-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== WASTAGE ========== -->
+<div class="sec" id="tab-wastage">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><h2 style="font-size:14px;font-weight:700;color:var(--primary)">Department-wise Wastage Analysis</h2>
+    <p style="font-size:11px;color:var(--muted)">Extrusion · Printing/Lamination/Slitting · Pouching · PVC · WPP</p></div>
+  </div>
+
+  <div id="waste-kpis" class="g4" style="margin-bottom:14px;"></div>
+
+  <div class="dept-grid" id="dept-cards"></div>
+
+  <div class="card">
+    <div class="ctitle"><span>📊</span> Wastage % vs Max Allowed — by Department</div>
+    <div class="bars" id="dept-waste-chart"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📋</span> Department-wise Wastage Detail</div>
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <div class="fgrp" style="min-width:150px"><label>Department</label>
+        <select id="dept-filter" onchange="renderWasteTable()">
+          <option value="ext">Extrusion</option>
+          <option value="pls">Printing / Lam / Slitting</option>
+          <option value="pou">Pouching</option>
+          <option value="pvc">PVC</option>
+          <option value="wpp">WPP</option>
+        </select>
+      </div>
+      <div class="fgrp" style="min-width:120px"><label>Month</label>
+        <select id="dept-month" onchange="renderWasteTable()"><option value="">All</option></select>
+      </div>
+    </div>
+    <div class="tw"><table id="waste-detail-tbl"><thead id="waste-detail-hdr"></thead><tbody id="waste-detail-body"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📅</span> Month-wise Wastage Summary — All Departments</div>
+    <div class="tw">
+      <table id="monthly-waste-tbl">
+        <thead><tr>
+          <th>Month</th>
+          <th class="r">Extrusion %</th><th>Status</th>
+          <th class="r">Print/Lam/Slit %</th><th>Status</th>
+          <th class="r">Pouching %</th><th>Status</th>
+          <th class="r">PVC %</th><th>Status</th>
+          <th class="r">WPP %</th><th>Status</th>
+        </tr></thead>
+        <tbody id="monthly-waste-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TARGETS ========== -->
+<div class="sec" id="tab-targets">
+  <div style="margin-bottom:14px;">
+    <h2 style="font-size:14px;font-weight:700;color:var(--primary)">Target vs Actual Production</h2>
+    <p style="font-size:11px;color:var(--muted)">Daily targets: CO-EX 7,000 | Laminate 15,000 | PVC 1,500 | WPP 2,000</p>
+  </div>
+
+  <div id="tgt-kpis" class="g4" style="margin-bottom:14px;"></div>
+
+  <div class="card">
+    <div class="ctitle"><span>🎯</span> Target Achievement % — by Process</div>
+    <div class="bars" id="tgt-achieve-chart"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📋</span> Process-wise Target vs Actual Detail</div>
+    <div class="tw">
+      <table id="tgt-tbl">
+        <thead><tr>
+          <th>Month</th>
+          <th class="r">CO-EX Target</th><th class="r">CO-EX Actual</th><th class="r">CO-EX Ach%</th>
+          <th class="r">Lam Target</th><th class="r">Lam Actual</th><th class="r">Lam Ach%</th>
+          <th class="r">PVC Target</th><th class="r">PVC Actual</th><th class="r">PVC Ach%</th>
+          <th class="r">WPP Target</th><th class="r">WPP Actual</th><th class="r">WPP Ach%</th>
+        </tr></thead>
+        <tbody id="tgt-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📋</span> Daily Target Variance — Drill-down</div>
+    <div style="display:flex;gap:10px;margin-bottom:10px;">
+      <div class="fgrp" style="min-width:150px"><label>Month</label><select id="tgt-month-f" onchange="renderTgtDrilldown()"><option value="">All Months</option></select></div>
+      <div class="fgrp" style="min-width:150px"><label>Process</label>
+        <select id="tgt-proc-f" onchange="renderTgtDrilldown()">
+          <option value="coex">CO-EX</option>
+          <option value="lam">Laminate</option>
+          <option value="pvc">PVC</option>
+          <option value="wpp">WPP</option>
+        </select>
+      </div>
+    </div>
+    <div class="tw"><table id="tgt-drill-tbl">
+      <thead><tr><th>Date</th><th class="r">Target</th><th class="r">Actual</th><th class="r">Variation</th><th class="r">Achievement %</th><th>Status</th></tr></thead>
+      <tbody id="tgt-drill-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ========== TREND ========== -->
+<div class="sec" id="tab-trend">
+  <div style="margin-bottom:14px;">
+    <h2 style="font-size:14px;font-weight:700;color:var(--primary)">Monthly Trend Analysis</h2>
+    <p style="font-size:11px;color:var(--muted)">Avg daily production by process and department wastage trend</p>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📈</span> Avg Daily CO-EX Production Trend</div>
+    <div class="bars" id="avg-coex-trend"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📈</span> Avg Daily Laminate Production Trend</div>
+    <div class="bars" id="avg-lam-trend"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📉</span> Extrusion Wastage % — 30-Day Rolling Avg Trend</div>
+    <div class="bars" id="ext-waste-trend"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle"><span>📉</span> Pouching Wastage % Trend</div>
+    <div class="bars" id="pou-waste-trend"></div>
+  </div>
+</div>
+
+<!-- ========== INSIGHTS ========== -->
+<div class="sec" id="tab-insights">
+  <div style="margin-bottom:14px;">
+    <h2 style="font-size:14px;font-weight:700;color:var(--primary)">Management Insights & Risk Alerts</h2>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>🚨</span> Risk Alerts — Production & Wastage</div>
+    <div id="alerts-out"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>💡</span> Key Observations</div>
+    <div id="insights-out" style="font-size:11.5px;line-height:1.85;"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle"><span>📋</span> CFO Advisory Notes</div>
+    <div id="cfo-out" style="font-size:11.5px;line-height:1.85;"></div>
+  </div>
+</div>
+
+<!-- ========== EXPORT ========== -->
+<div class="sec" id="tab-export">
+
+  <div class="card">
+    <div class="ctitle"><span>⚙️</span> Report Configuration</div>
+    <div id="export-mode-notice" style="background:var(--lbl);border:1px solid #93c5fd;border-radius:6px;padding:8px 12px;font-size:11.5px;color:#1e3a8a;margin-bottom:12px;"></div>
+    <div class="fg">
+      <div class="fgrp"><label>Client</label><input type="text" id="ex-client" value="Barflex Polyfilms Pvt. Ltd."></div>
+      <div class="fgrp"><label>Prepared By</label><input type="text" id="ex-by" value="CA Akash Agarwal"></div>
+      <div class="fgrp"><label>Report Date</label><input type="date" id="ex-date"></div>
+    </div>
+  </div>
+
+  <!-- SCOPE SELECTOR -->
+  <div class="card">
+    <div class="ctitle"><span>📅</span> Report Scope — Full Period or Specific Month</div>
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+
+      <!-- Radio: Full / Month -->
+      <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--primary)">
+          <input type="radio" name="ex-scope" id="scope-full" value="full" checked onchange="onScopeChange()" style="width:auto;accent-color:var(--primary)">
+          Full Period (all data loaded)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--primary)">
+          <input type="radio" name="ex-scope" id="scope-month" value="month" onchange="onScopeChange()" style="width:auto;accent-color:var(--primary)">
+          Specific Month
+        </label>
+      </div>
+
+      <!-- Month picker (shown only when month selected) -->
+      <div id="month-picker-wrap" style="display:none;flex-direction:column;gap:6px;min-width:220px;">
+        <label style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Select Month</label>
+        <select id="ex-month-select" style="font-size:12px;font-weight:600;color:var(--primary);border-color:var(--accent);" onchange="onMonthSelectChange()">
+          <option value="">— choose month —</option>
+        </select>
+        <div id="month-data-preview" style="font-size:10.5px;color:var(--muted);margin-top:2px;"></div>
+      </div>
+
+      <!-- Period label (shown always) -->
+      <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;">
+        <label style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Report Period Label</label>
+        <input type="text" id="ex-period" value="FY 2025-26" style="min-width:220px;font-weight:600;">
+        <span style="font-size:10px;color:var(--muted)">This appears on cover page. Auto-updated when you select a month.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AVAILABLE MONTHS QUICK GRID -->
+  <div class="card" id="month-grid-card">
+    <div class="ctitle"><span>🗓️</span> Available Months in Loaded Data — Click to Quick-Select</div>
+    <div id="month-quick-grid" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+  </div>
+
+  <!-- DOWNLOAD BUTTONS -->
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle"><span>📊</span> Excel Report</div>
+      <p id="ex-excel-desc" style="font-size:11.5px;color:var(--muted);margin-bottom:6px;"></p>
+      <div id="ex-scope-label-excel" style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:10px;"></div>
+      <div class="btnrow"><button class="btn bg" onclick="exportExcel()">⬇️ Download Excel</button></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>📝</span> Word Report</div>
+      <p id="ex-word-desc" style="font-size:11.5px;color:var(--muted);margin-bottom:6px;"></p>
+      <div id="ex-scope-label-word" style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:10px;"></div>
+      <div class="btnrow"><button class="btn ba" onclick="exportWord()">⬇️ Download Word</button></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ============================================================
+//  DATA STORES
+// ============================================================
+let FG = [];    // daily production rows
+let WD = {};    // {ext:[], pls:[], pou:[], pvc:[], wpp:[]}
+
+// ============================================================
+//  EXPORT SCOPE — full or specific month
+// ============================================================
+function getExportScope() {
+  const radio = document.querySelector('input[name="ex-scope"]:checked');
+  return radio ? radio.value : 'full';
+}
+
+function getSelectedMonth() {
+  return document.getElementById('ex-month-select')?.value || '';
+}
+
+// Returns filtered FG and WD based on current scope selection
+function getScopedData() {
+  const scope = getExportScope();
+  const selMonth = getSelectedMonth();
+  if (scope === 'full' || !selMonth) {
+    return { fgData: FG, wdData: WD, label: document.getElementById('ex-period')?.value || 'Full Period' };
+  }
+  const fgData = FG.filter(r => monthKey(r.date) === selMonth);
+  const wdData = {};
+  Object.keys(WD).forEach(k => {
+    wdData[k] = (WD[k] || []).filter(r => monthKey(r.date) === selMonth);
+  });
+  return { fgData, wdData, label: selMonth };
+}
+
+function onScopeChange() {
+  const scope = getExportScope();
+  const picker = document.getElementById('month-picker-wrap');
+  if (picker) picker.style.display = scope === 'month' ? 'flex' : 'none';
+  if (scope === 'full') {
+    // Reset period label to FY label
+    document.getElementById('ex-period').value = 'FY 2025-26';
+  }
+  updateScopeLabels();
+}
+
+function onMonthSelectChange() {
+  const m = getSelectedMonth();
+  if (m) {
+    document.getElementById('ex-period').value = m;
+    // Show data count preview
+    const fgCount = FG.filter(r => monthKey(r.date) === m).length;
+    const wdCounts = Object.entries(WD).map(([k,arr]) => {
+      const c = (arr||[]).filter(r => monthKey(r.date) === m).length;
+      return c ? `${k.toUpperCase()}:${c}` : '';
+    }).filter(Boolean).join(' | ');
+    const previewEl = document.getElementById('month-data-preview');
+    if (previewEl) previewEl.innerHTML =
+      `<span style="color:var(--green);font-weight:600">✓ Found:</span> ${fgCount ? `${fgCount} production day(s)` : ''} ${wdCounts || 'no wastage records'}`;
+  }
+  updateScopeLabels();
+}
+
+function updateScopeLabels() {
+  const scope = getExportScope();
+  const m = getSelectedMonth();
+  const label = scope === 'month' && m ? `📅 Scope: <span style="color:var(--accent)">Month — ${m}</span>` : `📅 Scope: <span style="color:var(--green)">Full Period</span>`;
+  ['ex-scope-label-excel','ex-scope-label-word'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = label;
+  });
+}
+
+function buildMonthGrid() {
+  // Collect all months from both FG and WD
+  const fgMonths = FG.map(r => monthKey(r.date));
+  const wdMonths = Object.values(WD).flat().map(r => monthKey(r.date));
+  const allMonths = [...new Set([...fgMonths, ...wdMonths])]
+    .filter(Boolean)
+    .sort((a, b) => new Date('1 ' + a) - new Date('1 ' + b));
+
+  // Populate dropdown
+  const sel = document.getElementById('ex-month-select');
+  if (sel) {
+    sel.innerHTML = '<option value="">— choose month —</option>' +
+      allMonths.map(m => `<option value="${m}">${m}</option>`).join('');
+  }
+
+  // Build quick-click grid
+  const grid = document.getElementById('month-quick-grid');
+  if (!grid) return;
+  if (!allMonths.length) {
+    grid.innerHTML = '<span style="color:var(--muted);font-size:11.5px">No data loaded yet.</span>';
+    return;
+  }
+  grid.innerHTML = allMonths.map(m => {
+    const fgC = FG.filter(r => monthKey(r.date) === m).length;
+    const wdC = Object.values(WD).reduce((s,arr) => s + (arr||[]).filter(r => monthKey(r.date) === m).length, 0);
+    const hasFG = fgC > 0, hasWD = wdC > 0;
+    const tags = [hasFG ? `🏭 ${fgC}d` : '', hasWD ? `⚠️ ${wdC}d` : ''].filter(Boolean).join(' ');
+    return `<div onclick="quickSelectMonth('${m}')" style="
+      cursor:pointer;border:1.5px solid var(--border);border-radius:8px;padding:8px 14px;
+      background:var(--card);transition:all .15s;min-width:120px;text-align:center;
+      box-shadow:var(--shadow);"
+      onmouseover="this.style.borderColor='var(--accent)';this.style.background='#fffdf5'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--card)'"
+      id="mgb-${m.replace(/\s/g,'_')}">
+      <div style="font-size:12px;font-weight:700;color:var(--primary)">${m}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${tags||'—'}</div>
+    </div>`;
+  }).join('');
+}
+
+function quickSelectMonth(m) {
+  // Switch to month scope
+  document.getElementById('scope-month').checked = true;
+  onScopeChange();
+  // Select the month
+  const sel = document.getElementById('ex-month-select');
+  if (sel) { sel.value = m; onMonthSelectChange(); }
+  // Highlight selected tile
+  document.querySelectorAll('[id^="mgb-"]').forEach(el => {
+    el.style.borderColor = 'var(--border)';
+    el.style.background = 'var(--card)';
+    el.style.fontWeight = '';
+  });
+  const tile = document.getElementById('mgb-' + m.replace(/\s/g,'_'));
+  if (tile) {
+    tile.style.borderColor = 'var(--accent)';
+    tile.style.background = '#fffdf5';
+    tile.style.fontWeight = '700';
+  }
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+const fmt  = (n,d=0) => isNaN(n)||n==null?'—':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct  = (n,d=2) => isNaN(n)||n==null?'—':Number(n).toFixed(d)+'%';
+const exDate = s => { // excel serial or Date obj -> 'DD-Mon-YYYY'
+  if (!s) return '';
+  if (s instanceof Date) return s.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  // numeric serial
+  const d = new Date(Math.round((s-25569)*86400*1000));
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+};
+const monthKey = s => {
+  let d;
+  if (s instanceof Date) d = s;
+  else d = new Date(Math.round((s-25569)*86400*1000));
+  if (isNaN(d)) return String(s);
+  return d.toLocaleString('en-IN',{month:'short',year:'numeric'});
+};
+const n = v => { const x=parseFloat(String(v).replace(/,/g,'')); return isNaN(x)?0:x; };
+const grp = (arr,fn) => arr.reduce((a,r)=>{ const k=fn(r); (a[k]=a[k]||[]).push(r); return a; },{});
+const sum = (arr,k) => arr.reduce((s,r)=>s+(n(r[k])||0),0);
+const avg2 = (arr,k) => arr.length ? sum(arr,k)/arr.length : 0;
+
+// ============================================================
+//  LOAD FG FILE
+// ============================================================
+function loadFGFile(ev) {
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:false});
+    // Find PARAMJEET sheet (partial match)
+    const sn = wb.SheetNames.find(s=>s.toLowerCase().includes('paramjeet')||s.toLowerCase().includes('production')) || wb.SheetNames[0];
+    const ws = wb.Sheets[sn];
+    const rows = XLSX.utils.sheet_to_json(ws,{raw:true,defval:null});
+    FG = rows
+      .filter(r => r.DATE && !isNaN(parseFloat(r.DATE)))
+      .map(r => ({
+        date:     r.DATE,
+        coex_r:   n(r['CO-EX (R)']),
+        lam_r:    n(r['LAMINATE (R)']),
+        coex_p:   n(r['CO-EX (P)']),
+        lam_p:    n(r['LAMINATE (P)']),
+        pvc:      n(r['PLAIN FOR SALE (PVC)']) + n(r['PVC SLEEVES (PVC)']),
+        wpp:      n(r['WPP BAGS']),
+        tgt_coex: n(r['TARGET CO-EX']) || 7000,
+        tot_coex: n(r['TOTAL CO-EX']),
+        var_coex: n(r['VARIATION (CO-EX)']),
+        tgt_lam:  n(r['TARGET LAMINATE']) || 15000,
+        tot_lam:  n(r['TOTAL LAMINATE']),
+        var_lam:  n(r['VARIATION (LAMINATE)']),
+        tgt_pvc:  n(r['TARGET PVC']) || 1500,
+        tot_pvc:  n(r['TOTAL PVC']),
+        var_pvc:  n(r['VARIATION (PVC)']),
+        tgt_wpp:  n(r['TARGET WPP']) || 2000,
+        tot_wpp:  n(r['TOTAL WPP']),
+        var_wpp:  n(r['VARIATION (WPP)']),
+        tot_pouch:n(r['TOTAL PRODUCTION POUCHING']),
+        tot_roll: n(r['TOTAL PRODUCTION ROLL']),
+        avg_coex: n(r['AVG CO EX PRODUCTION']),
+        avg_lam:  n(r['AVG LAMINATE PRODUCTION']),
+        avg_pvc:  n(r['AVG PVC PRODUCTION']),
+        avg_wpp:  n(r['AVG WPP PRODUCTION']),
+      }));
+    document.getElementById('fg-status').textContent = `✅ ${FG.length} production days loaded from "${sn}"`;
+    showPreview(); renderAll();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ============================================================
+//  LOAD WASTAGE FILE
+// ============================================================
+function loadWDFile(ev) {
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:false});
+    WD = {};
+
+    // EXTRUSION
+    const sExt = wb.SheetNames.find(s=>s.toLowerCase().includes('extrusion'));
+    if(sExt){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sExt],{raw:true,defval:null});
+      WD.ext = rows.filter(r=>r.DATE&&!isNaN(parseFloat(r.DATE))).map(r=>({
+        date: r.DATE,
+        qty3l: n(r[' QTY (3L) - PROD.']), waste3l: n(r['WASTAGE (3L)']), input3l: n(r['INPUT (3L)']),
+        qty5l: n(r['QTY (5L) - PROD.']), waste5l: n(r['WASTAGE (5L)']), input5l: n(r['INPUT (5L)']),
+        tot_qty: n(r['TOTAL QTY']), tot_waste: n(r['TOTAL WASTAGE (EXT)']), tot_input: n(r['TOTAL INPUT ']),
+        waste_pct: parseFloat(r['TOTAL WASTAGE % (EXT)'])||0,
+        max_allowed: n(r['MAX. ALLOWED WASTAGE % (EXT)'])||1.8,
+        variance: parseFloat(r['VARIANCE % (EXT)'])||0,
+        avg30: parseFloat(r['Average % (past 30 days)'])||0,
+        reason: r['REASON']||'',
+      }));
+    }
+
+    // PRINTING / LAMINATION / SLITTING
+    const sPls = wb.SheetNames.find(s=>s.toLowerCase().includes('printing')||s.toLowerCase().includes('lamint'));
+    if(sPls){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sPls],{raw:true,defval:null});
+      WD.pls = rows.filter(r=>r.DATE&&!isNaN(parseFloat(r.DATE))).map(r=>({
+        date: r.DATE,
+        qty_insp: n(r['QTY (INSP)']), waste_insp: n(r['WASTAGE (INSP)']),
+        wp_insp: parseFloat(r['WASTAGE % (INSP)'])||0,
+        max_insp: n(r['MAX. ALLOWED WASTAGE % (INSP)'])||6,
+        var_insp: parseFloat(r['VARIANCE % (INSP)'])||0,
+        avg30_insp: parseFloat(r['Average % (past 30 days)- INSP.'])||0,
+        qty_coex_sl: n(r['CO-EX QTY (SLITT-CO EX)']), waste_coex_sl: n(r['WASTAGE (SLITT-CO EX)']),
+        wp_coex_sl: parseFloat(r['TOTAL WASTAGE % (SLITT--CO EX)'])||0,
+        max_coex_sl: n(r['MAX. ALLOWED WASTAGE % (SLITT--CO EX)'])||8,
+        var_coex_sl: parseFloat(r['VARIANCE % (SLITT--CO EX)'])||0,
+        avg30_coex_sl: parseFloat(r['Average % (past 30 days) - (SLITT--CO EX)'])||0,
+        qty_lam_sl: n(r['LAMINATE QTY (SLITT-LAM)']), waste_lam_sl: n(r['WASTAGE (SLITT-LAM)']),
+        wp_lam_sl: parseFloat(r['TOTAL WASTAGE % (SLITT--LAM)'])||0,
+        max_lam_sl: n(r['MAX. ALLOWED WASTAGE % (SLITT--LAM)'])||8,
+        var_lam_sl: parseFloat(r['VARIANCE % (SLITT--LAM)'])||0,
+        avg30_lam_sl: parseFloat(r['Average % (past 30 days) - (SLITT--LAM)'])||0,
+        tot_qty_sl: n(r['TOTAL QTY (SLITT)']), tot_waste_sl: n(r['TOTAL WASTAGE (SLITT)']),
+        wp_slitt: parseFloat(r['TOTAL WASTAGE % (SLITT)'])||0,
+        max_slitt: n(r['MAX. ALLOWED WASTAGE % (SLITT)'])||8,
+        var_slitt: parseFloat(r['VARIANCE % (SLITT)'])||0,
+        avg30_slitt: parseFloat(r['Average % (past 30 days) -SLITT'])||0,
+        remarks: r['REMARKS.1']||r['REMARKS']||'',
+      }));
+    }
+
+    // POUCHING
+    const sPou = wb.SheetNames.find(s=>s.toLowerCase().includes('pouching'));
+    if(sPou){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sPou],{raw:true,defval:null});
+      WD.pou = rows.filter(r=>r.DATE&&!isNaN(parseFloat(r.DATE))).map(r=>({
+        date: r.DATE,
+        qty: n(r['QTY (POUCHING)']), waste: n(r['WASTAGE (POUCHING)']),
+        waste_pct: parseFloat(r['WASTAGE % (POUCHING)'])||0,
+        max_allowed: n(r['MAX. ALLOWED WASTAGE % (POUCH)'])||3,
+        variance: parseFloat(r['VARIANCE % (POUCH)'])||0,
+        avg30: parseFloat(r['Average (past 30 days)'])||0,
+        remarks: r['REMARKS']||'',
+      }));
+    }
+
+    // PVC
+    const sPvc = wb.SheetNames.find(s=>s.toLowerCase().includes('pvc'));
+    if(sPvc){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sPvc],{raw:true,defval:null});
+      WD.pvc = rows.filter(r=>r.DATE&&!isNaN(parseFloat(r.DATE))).map(r=>({
+        date: r.DATE,
+        qty: n(r['QTY (PVC)']), waste: n(r['WASTAGE (PVC)']),
+        waste_pct: parseFloat(r['WASTAGE % (PVC)'])||0,
+        max_allowed: n(r['MAX. ALLOWED WASTAGE % (PVC)'])||18,
+        variance: parseFloat(r['VARIANCE % (PVC)'])||0,
+        avg30: parseFloat(r['Average (past 30 days)'])||0,
+        remarks: r['REMARKS']||'',
+      }));
+    }
+
+    // WPP
+    const sWpp = wb.SheetNames.find(s=>s.toLowerCase().includes('wpp'));
+    if(sWpp){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sWpp],{raw:true,defval:null});
+      WD.wpp = rows.filter(r=>r.DATE&&!isNaN(parseFloat(r.DATE))).map(r=>({
+        date: r.DATE,
+        qty: n(r['QTY (WPP)']), waste: n(r['WASTAGE (WPP)']),
+        production: n(r['PRODUCTION (WPP)']),
+        waste_pct: parseFloat(r['WASTAGE % (WPP)'])||0,
+        max_allowed: n(r['MAX. ALLOWED WASTAGE % (WPP)'])||4,
+        variance: parseFloat(r['VARIANCE % (WPP)'])||0,
+        avg30: parseFloat(r['Average (past 30 days)'])||0,
+        remarks: r['REMARKS']||'',
+      }));
+    }
+
+    const counts = Object.entries(WD).map(([k,v])=>`${k.toUpperCase()}(${v.length})`).join(' | ');
+    document.getElementById('wd-status').textContent = `✅ Loaded: ${counts}`;
+    showPreview(); renderAll();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ============================================================
+//  PREVIEW
+// ============================================================
+function showPreview(){
+  const el = document.getElementById('data-preview');
+  const cont = document.getElementById('preview-content');
+  if (!FG.length && !Object.keys(WD).length) return;
+  el.style.display = 'block';
+  const fgDates = FG.length ? `${exDate(FG[0].date)} → ${exDate(FG[FG.length-1].date)}` : 'Not loaded';
+  let html = `<div class="g4">
+    <div class="kpi bl"><div class="klbl">Production Records</div><div class="kval">${fmt(FG.length)}</div><div class="ksub">${fgDates}</div></div>`;
+  const depts = {ext:'Extrusion',pls:'Print/Lam/Slit',pou:'Pouching',pvc:'PVC',wpp:'WPP'};
+  for(const [k,v] of Object.entries(depts)){
+    const d = WD[k]; if(!d?.length) continue;
+    html += `<div class="kpi"><div class="klbl">${v}</div><div class="kval">${fmt(d.length)}</div><div class="ksub">wastage records</div></div>`;
+  }
+  html += '</div>';
+  cont.innerHTML = html;
+  populateMonthFilters();
+  buildMonthGrid();
+  updateScopeLabels();
+}
+
+function populateMonthFilters(){
+  const months = [...new Set(FG.map(r=>monthKey(r.date)))];
+  ['f-month','tgt-month-f'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const v=el.value;
+    el.innerHTML='<option value="">All Months</option>'+months.map(m=>`<option>${m}</option>`).join('');
+    if(v) el.value=v;
+  });
+  // wastage months
+  const wMonths = [...new Set([...(WD.ext||[]),...(WD.pou||[]),...(WD.pvc||[])].map(r=>monthKey(r.date)))];
+  const dm = document.getElementById('dept-month'); if(!dm) return;
+  dm.innerHTML='<option value="">All</option>'+wMonths.map(m=>`<option>${m}</option>`).join('');
+}
+
+// ============================================================
+//  RENDER ALL — mode-aware
+// ============================================================
+function renderAll(){
+  const cfg = MODE_CONFIG[currentMode];
+  if(FG.length && cfg.tabs.production) { renderProdDash(); renderTargets(); renderTrend(); }
+  if(Object.keys(WD).length && cfg.tabs.wastage) { renderWastageDash(); }
+  if(cfg.tabs.trend) renderTrend();
+  renderInsights();
+  populateMonthFilters();
+  renderDailyTable();
+  renderWasteTable();
+  renderTgtDrilldown();
+  buildMonthGrid();
+  updateScopeLabels();
+
+  // Update export descriptions dynamically
+  const excelDescs = {
+    production: 'Daily Production Register · Monthly Summary · Target vs Actual (CO-EX, Laminate, PVC, WPP)',
+    wastage:    'All 5 dept wastage sheets (Extrusion, PLS, Pouching, PVC, WPP) · Monthly Wastage Summary',
+    both:       '8-sheet workbook: Cover · Daily Production · Monthly Summary · Targets · 5 Dept Wastage sheets'
+  };
+  const wordDescs = {
+    production: 'Production management report: Executive Summary, Process Analysis, Target Achievement, Observations & Recommendations.',
+    wastage:    'Wastage management report: Dept-wise Analysis, Breach Analysis, Statutory Notes (AS-2, ITC), CFO Recommendations.',
+    both:       'Full management report: Production + Wastage + Targets + Statutory Observations + CFO Recommendations — client-ready.'
+  };
+  document.getElementById('ex-excel-desc').textContent = excelDescs[currentMode];
+  document.getElementById('ex-word-desc').textContent  = wordDescs[currentMode];
+  document.getElementById('export-mode-notice').innerHTML =
+    `📌 Current Mode: <strong>${cfg.label}</strong> — export will include ${cfg.exportDesc}.`;
+}
+
+// ============================================================
+//  PRODUCTION DASHBOARD
+// ============================================================
+function renderProdDash(){
+  if(!FG.length) return;
+  const totalCoex = FG.reduce((s,r)=>s+r.coex_r+r.coex_p,0);
+  const totalLam  = FG.reduce((s,r)=>s+r.lam_r+r.lam_p,0);
+  const totalPvc  = FG.reduce((s,r)=>s+r.pvc,0);
+  const totalWpp  = FG.reduce((s,r)=>s+r.wpp,0);
+  const totalRoll = FG.reduce((s,r)=>s+r.tot_roll,0);
+  const totalPouch= FG.reduce((s,r)=>s+r.tot_pouch,0);
+  const days      = FG.filter(r=>r.tot_roll+r.tot_pouch>0).length;
+  const grand     = totalCoex+totalLam+totalPvc+totalWpp;
+
+  document.getElementById('prod-kpis').innerHTML = `
+    <div class="kpi bl"><div class="klbl">Total CO-EX</div><div class="kval">${fmt(totalCoex)}</div><div class="ksub">Roll + Pouching</div></div>
+    <div class="kpi gr"><div class="klbl">Total Laminate</div><div class="kval">${fmt(totalLam)}</div><div class="ksub">Roll + Pouching</div></div>
+    <div class="kpi or"><div class="klbl">PVC + WPP</div><div class="kval">${fmt(totalPvc+totalWpp)}</div><div class="ksub">Total</div></div>
+    <div class="kpi gd"><div class="klbl">Grand Total</div><div class="kval">${fmt(grand)}</div><div class="ksub">${days} production days</div></div>`;
+
+  // Process chart
+  const maxV = Math.max(totalCoex,totalLam,totalPvc,totalWpp,1);
+  document.getElementById('proc-chart').innerHTML = [
+    ['CO-EX',     totalCoex, 'bl'],
+    ['Laminate',  totalLam,  'pr'],
+    ['PVC',       totalPvc,  'or'],
+    ['WPP Bags',  totalWpp,  'gd'],
+  ].map(([l,v,c])=>`<div class="br"><div class="bl">${l}</div><div class="bt"><div class="bf ${c}" style="width:${v/maxV*100}%"></div></div><div class="bv">${fmt(v)}</div></div>`).join('');
+
+  // Roll vs Pouching
+  const maxRP = Math.max(totalRoll,totalPouch,1);
+  document.getElementById('roll-pouch-chart').innerHTML = `<div class="bars">
+    <div class="br"><div class="bl">Total ROLL</div><div class="bt"><div class="bf pr" style="width:${totalRoll/maxRP*100}%"></div></div><div class="bv">${fmt(totalRoll)}</div></div>
+    <div class="br"><div class="bl">Total POUCHING</div><div class="bt"><div class="bf gd" style="width:${totalPouch/maxRP*100}%"></div></div><div class="bv">${fmt(totalPouch)}</div></div>
+    <div style="margin-top:10px;font-size:11px;color:var(--muted)">Roll share: <strong>${pct(totalRoll/(totalRoll+totalPouch||1)*100,1)}</strong> | Pouching share: <strong>${pct(totalPouch/(totalRoll+totalPouch||1)*100,1)}</strong></div>
+  </div>`;
+
+  // Monthly production table
+  const mGrp = grp(FG, r=>monthKey(r.date));
+  const mOrder = Object.keys(mGrp).sort((a,b)=>{const da=new Date('1 '+a),db=new Date('1 '+b);return da-db;});
+  let tbody='', grandCoex=0,grandLam=0,grandPvc=0,grandWpp=0,grandRoll=0,grandPouch=0,grandDays=0;
+  mOrder.forEach(m=>{
+    const arr=mGrp[m];
+    const ce=arr.reduce((s,r)=>s+r.coex_r+r.coex_p,0);
+    const la=arr.reduce((s,r)=>s+r.lam_r+r.lam_p,0);
+    const pv=arr.reduce((s,r)=>s+r.pvc,0);
+    const wp=arr.reduce((s,r)=>s+r.wpp,0);
+    const ro=arr.reduce((s,r)=>s+r.tot_roll,0);
+    const po=arr.reduce((s,r)=>s+r.tot_pouch,0);
+    const dy=arr.filter(r=>r.tot_roll+r.tot_pouch>0).length;
+    grandCoex+=ce; grandLam+=la; grandPvc+=pv; grandWpp+=wp; grandRoll+=ro; grandPouch+=po; grandDays+=dy;
+    tbody+=`<tr><td><strong>${m}</strong></td><td class="r">${fmt(ce)}</td><td class="r">${fmt(la)}</td><td class="r">${fmt(pv)}</td><td class="r">${fmt(wp)}</td><td class="r">${fmt(ro)}</td><td class="r">${fmt(po)}</td><td class="r"><strong>${fmt(ce+la+pv+wp)}</strong></td><td class="r">${dy}</td></tr>`;
+  });
+  tbody+=`<tr class="tot"><td>TOTAL</td><td class="r">${fmt(grandCoex)}</td><td class="r">${fmt(grandLam)}</td><td class="r">${fmt(grandPvc)}</td><td class="r">${fmt(grandWpp)}</td><td class="r">${fmt(grandRoll)}</td><td class="r">${fmt(grandPouch)}</td><td class="r">${fmt(grandCoex+grandLam+grandPvc+grandWpp)}</td><td class="r">${grandDays}</td></tr>`;
+  document.getElementById('monthly-prod-body').innerHTML=tbody;
+}
+
+function renderDailyTable(){
+  if(!FG.length) return;
+  const fMonth = document.getElementById('f-month')?.value;
+  let data = FG;
+  if(fMonth) data = data.filter(r=>monthKey(r.date)===fMonth);
+  let tbody='', tot={cr:0,lr:0,cp:0,lp:0,pv:0,wp:0,ro:0,po:0};
+  data.forEach(r=>{
+    const gt=r.tot_roll+r.tot_pouch;
+    tbody+=`<tr>
+      <td>${exDate(r.date)}</td>
+      <td class="r">${fmt(r.coex_r)}</td><td class="r">${fmt(r.lam_r)}</td>
+      <td class="r">${fmt(r.coex_p)}</td><td class="r">${fmt(r.lam_p)}</td>
+      <td class="r">${fmt(r.pvc)}</td><td class="r">${fmt(r.wpp)}</td>
+      <td class="r"><strong>${fmt(r.tot_roll)}</strong></td>
+      <td class="r"><strong>${fmt(r.tot_pouch)}</strong></td>
+      <td class="r"><strong>${fmt(gt)}</strong></td>
+    </tr>`;
+    tot.cr+=r.coex_r; tot.lr+=r.lam_r; tot.cp+=r.coex_p; tot.lp+=r.lam_p;
+    tot.pv+=r.pvc; tot.wp+=r.wpp; tot.ro+=r.tot_roll; tot.po+=r.tot_pouch;
+  });
+  tbody+=`<tr class="tot"><td>TOTAL</td><td class="r">${fmt(tot.cr)}</td><td class="r">${fmt(tot.lr)}</td><td class="r">${fmt(tot.cp)}</td><td class="r">${fmt(tot.lp)}</td><td class="r">${fmt(tot.pv)}</td><td class="r">${fmt(tot.wp)}</td><td class="r">${fmt(tot.ro)}</td><td class="r">${fmt(tot.po)}</td><td class="r">${fmt(tot.ro+tot.po)}</td></tr>`;
+  document.getElementById('daily-body').innerHTML=tbody;
+}
+
+// ============================================================
+//  WASTAGE DASHBOARD
+// ============================================================
+function renderWastageDash(){
+  const depts = [
+    {k:'ext', name:'Extrusion',     color:'bl', wpKey:'waste_pct', maxKey:'max_allowed'},
+    {k:'pls', name:'Print/Lam/Slit',color:'pr', wpKey:'wp_slitt',  maxKey:'max_slitt'},
+    {k:'pou', name:'Pouching',      color:'or', wpKey:'waste_pct', maxKey:'max_allowed'},
+    {k:'pvc', name:'PVC',           color:'re', wpKey:'waste_pct', maxKey:'max_allowed'},
+    {k:'wpp', name:'WPP',           color:'gd', wpKey:'waste_pct', maxKey:'max_allowed'},
+  ];
+
+  // KPIs
+  let kpiHtml='';
+  let totalExceedDays=0;
+  depts.forEach(d=>{
+    const arr=WD[d.k]; if(!arr?.length) return;
+    const validRows=arr.filter(r=>!isNaN(r[d.wpKey])&&r[d.wpKey]>0);
+    const avgWP=validRows.length?validRows.reduce((s,r)=>s+r[d.wpKey],0)/validRows.length:0;
+    const maxAllowed=validRows[0]?.[d.maxKey]||1.8;
+    const exceedDays=validRows.filter(r=>r[d.wpKey]>maxAllowed).length;
+    totalExceedDays+=exceedDays;
+    const status = avgWP > maxAllowed ? 're' : 'gr';
+    kpiHtml+=`<div class="kpi ${status}"><div class="klbl">${d.name}</div><div class="kval">${pct(avgWP,2)}</div><div class="ksub">Avg | Max: ${pct(maxAllowed,1)} | ${exceedDays} breach days</div></div>`;
+  });
+  document.getElementById('waste-kpis').innerHTML=kpiHtml;
+
+  // Dept cards
+  let dcHtml='';
+  depts.forEach(d=>{
+    const arr=WD[d.k]; if(!arr?.length) return;
+    const valid=arr.filter(r=>!isNaN(r[d.wpKey])&&r[d.wpKey]>0);
+    const avgWP=valid.length?valid.reduce((s,r)=>s+r[d.wpKey],0)/valid.length:0;
+    const maxA=valid[0]?.[d.maxKey]||1.8;
+    const exceed=valid.filter(r=>r[d.wpKey]>maxA).length;
+    const best=valid.reduce((mn,r)=>r[d.wpKey]<mn?r[d.wpKey]:mn,Infinity);
+    const worst=valid.reduce((mx,r)=>r[d.wpKey]>mx?r[d.wpKey]:mx,-Infinity);
+    const col=avgWP>maxA?'var(--red)':'var(--green)';
+    dcHtml+=`<div class="dc" style="border-top-color:${col}">
+      <div class="dc-name">${d.name}</div>
+      <div class="dc-row"><span class="dc-label">Avg Wastage %</span><span class="dc-val" style="color:${col}">${pct(avgWP,2)}</span></div>
+      <div class="dc-row"><span class="dc-label">Max Allowed %</span><span class="dc-val">${pct(maxA,1)}</span></div>
+      <div class="dc-row"><span class="dc-label">Days Exceeded</span><span class="dc-val" style="color:var(--red)">${exceed} / ${valid.length}</span></div>
+      <div class="dc-row"><span class="dc-label">Best Day</span><span class="dc-val" style="color:var(--green)">${pct(best,2)}</span></div>
+      <div class="dc-row"><span class="dc-label">Worst Day</span><span class="dc-val" style="color:var(--red)">${pct(worst,2)}</span></div>
+    </div>`;
+  });
+  document.getElementById('dept-cards').innerHTML=dcHtml;
+
+  // Bar chart: avg % vs max
+  let barHtml='';
+  const maxV=Math.max(...depts.map(d=>{ const arr=WD[d.k]; if(!arr?.length) return 0; const v=arr.filter(r=>r[d.wpKey]>0); return v.length?v.reduce((s,r)=>s+r[d.wpKey],0)/v.length:0; }),1);
+  depts.forEach(d=>{
+    const arr=WD[d.k]; if(!arr?.length) return;
+    const valid=arr.filter(r=>r[d.wpKey]>0);
+    const avgWP=valid.length?valid.reduce((s,r)=>s+r[d.wpKey],0)/valid.length:0;
+    const maxA=valid[0]?.[d.maxKey]||1.8;
+    const clr=avgWP>maxA?'re':'gr';
+    barHtml+=`<div class="br"><div class="bl">${d.name}</div><div class="bt"><div class="bf ${clr}" style="width:${avgWP/maxV*100}%"></div></div><div class="bv" style="color:var(--${avgWP>maxA?'red':'green'})">${pct(avgWP,2)}</div></div>`;
+    barHtml+=`<div class="br" style="margin-top:-4px"><div class="bl" style="font-size:9.5px;color:var(--muted)"> └ Max Allowed</div><div class="bt"><div class="bf" style="width:${maxA/maxV*100}%;background:#ccc"></div></div><div class="bv" style="color:var(--muted)">${pct(maxA,1)}</div></div>`;
+  });
+  document.getElementById('dept-waste-chart').innerHTML=barHtml;
+
+  // Monthly wastage summary
+  const allMonths = [...new Set([...(WD.ext||[]),...(WD.pou||[]),...(WD.pvc||[]),...(WD.wpp||[])].map(r=>monthKey(r.date)))].sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+  let mWasteBody='';
+  allMonths.forEach(m=>{
+    const getAvg=(arr,wpKey)=>{
+      if(!arr?.length) return null;
+      const rows=arr.filter(r=>monthKey(r.date)===m&&r[wpKey]>0&&!isNaN(r[wpKey]));
+      return rows.length?rows.reduce((s,r)=>s+r[wpKey],0)/rows.length:null;
+    };
+    const eWp=getAvg(WD.ext,'waste_pct');
+    const pWp=getAvg(WD.pls,'wp_slitt');
+    const poWp=getAvg(WD.pou,'waste_pct');
+    const pvWp=getAvg(WD.pvc,'waste_pct');
+    const wWp=getAvg(WD.wpp,'waste_pct');
+    const badge=(v,max)=>v==null?'<td>—</td><td>—</td>':`<td class="r">${pct(v,2)}</td><td><span class="badge ${v>max?'b-re':'b-gr'}">${v>max?'⚠ Exceeded':'✓ OK'}</span></td>`;
+    mWasteBody+=`<tr><td><strong>${m}</strong></td>${badge(eWp,1.8)}${badge(pWp,8)}${badge(poWp,3)}${badge(pvWp,18)}${badge(wWp,4)}</tr>`;
+  });
+  document.getElementById('monthly-waste-body').innerHTML=mWasteBody;
+}
+
+function renderWasteTable(){
+  const dept=document.getElementById('dept-filter')?.value||'ext';
+  const mFilter=document.getElementById('dept-month')?.value;
+  const depts={
+    ext:{data:WD.ext, hdr:'<th>Date</th><th class="r">Qty 3L</th><th class="r">Waste 3L</th><th class="r">Qty 5L</th><th class="r">Waste 5L</th><th class="r">Total Qty</th><th class="r">Total Waste</th><th class="r">Total Input</th><th class="r">Wastage %</th><th class="r">Max %</th><th class="r">Variance</th><th>Reason</th>',
+      row:r=>`<td>${exDate(r.date)}</td><td class="r">${fmt(r.qty3l)}</td><td class="r">${fmt(r.waste3l)}</td><td class="r">${fmt(r.qty5l)}</td><td class="r">${fmt(r.waste5l)}</td><td class="r">${fmt(r.tot_qty)}</td><td class="r">${fmt(r.tot_waste)}</td><td class="r">${fmt(r.tot_input)}</td><td class="r"><span class="badge ${r.waste_pct>r.max_allowed?'b-re':'b-gr'}">${pct(r.waste_pct,2)}</span></td><td class="r">${pct(r.max_allowed,1)}</td><td class="r" style="color:var(--${r.variance<0?'red':'green'})">${r.variance>=0?'+':''}${pct(r.variance,2)}</td><td>${r.reason||''}</td>`},
+    pls:{data:WD.pls, hdr:'<th>Date</th><th class="r">Insp Qty</th><th class="r">Insp Waste</th><th class="r">Insp %</th><th class="r">Max Insp %</th><th class="r">CO-EX Slit Qty</th><th class="r">Lam Slit Qty</th><th class="r">Slitting %</th><th class="r">Max Slit %</th><th class="r">Slit Variance</th>',
+      row:r=>`<td>${exDate(r.date)}</td><td class="r">${fmt(r.qty_insp)}</td><td class="r">${fmt(r.waste_insp)}</td><td class="r"><span class="badge ${r.wp_insp>r.max_insp?'b-re':'b-gr'}">${pct(r.wp_insp,2)}</span></td><td class="r">${pct(r.max_insp,1)}</td><td class="r">${fmt(r.qty_coex_sl)}</td><td class="r">${fmt(r.qty_lam_sl)}</td><td class="r"><span class="badge ${r.wp_slitt>r.max_slitt?'b-re':'b-gr'}">${pct(r.wp_slitt,2)}</span></td><td class="r">${pct(r.max_slitt,1)}</td><td class="r" style="color:var(--${r.var_slitt<0?'red':'green'})">${r.var_slitt>=0?'+':''}${pct(r.var_slitt,2)}</td>`},
+    pou:{data:WD.pou, hdr:'<th>Date</th><th class="r">Qty</th><th class="r">Wastage</th><th class="r">Wastage %</th><th class="r">Max %</th><th class="r">Variance</th><th class="r">30-Day Avg</th><th>Remarks</th>',
+      row:r=>`<td>${exDate(r.date)}</td><td class="r">${fmt(r.qty)}</td><td class="r">${fmt(r.waste)}</td><td class="r"><span class="badge ${r.waste_pct>r.max_allowed?'b-re':'b-gr'}">${pct(r.waste_pct,2)}</span></td><td class="r">${pct(r.max_allowed,1)}</td><td class="r" style="color:var(--${r.variance<0?'red':'green'})">${r.variance>=0?'+':''}${pct(r.variance,2)}</td><td class="r">${pct(r.avg30,2)}</td><td>${r.remarks||''}</td>`},
+    pvc:{data:WD.pvc, hdr:'<th>Date</th><th class="r">Qty</th><th class="r">Wastage</th><th class="r">Wastage %</th><th class="r">Max %</th><th class="r">Variance</th><th class="r">30-Day Avg</th><th>Remarks</th>',
+      row:r=>`<td>${exDate(r.date)}</td><td class="r">${fmt(r.qty)}</td><td class="r">${fmt(r.waste)}</td><td class="r"><span class="badge ${r.waste_pct>r.max_allowed?'b-re':'b-gr'}">${pct(r.waste_pct,2)}</span></td><td class="r">${pct(r.max_allowed,1)}</td><td class="r" style="color:var(--${r.variance<0?'red':'green'})">${r.variance>=0?'+':''}${pct(r.variance,2)}</td><td class="r">${pct(r.avg30,2)}</td><td>${r.remarks||''}</td>`},
+    wpp:{data:WD.wpp, hdr:'<th>Date</th><th class="r">Qty</th><th class="r">Wastage</th><th class="r">Production</th><th class="r">Wastage %</th><th class="r">Max %</th><th class="r">Variance</th><th class="r">30-Day Avg</th><th>Remarks</th>',
+      row:r=>`<td>${exDate(r.date)}</td><td class="r">${fmt(r.qty)}</td><td class="r">${fmt(r.waste)}</td><td class="r">${fmt(r.production)}</td><td class="r"><span class="badge ${r.waste_pct>r.max_allowed?'b-re':'b-gr'}">${pct(r.waste_pct,2)}</span></td><td class="r">${pct(r.max_allowed,1)}</td><td class="r" style="color:var(--${r.variance<0?'red':'green'})">${r.variance>=0?'+':''}${pct(r.variance,2)}</td><td class="r">${pct(r.avg30,2)}</td><td>${r.remarks||''}</td>`},
+  };
+  const cfg=depts[dept];
+  if(!cfg?.data?.length){ document.getElementById('waste-detail-hdr').innerHTML='<tr>'+cfg?.hdr+'</tr>'; document.getElementById('waste-detail-body').innerHTML='<tr><td colspan="15" style="color:var(--muted);text-align:center;">No data</td></tr>'; return; }
+  let data=cfg.data;
+  if(mFilter) data=data.filter(r=>monthKey(r.date)===mFilter);
+  document.getElementById('waste-detail-hdr').innerHTML='<tr>'+cfg.hdr+'</tr>';
+  document.getElementById('waste-detail-body').innerHTML=data.map(r=>`<tr>${cfg.row(r)}</tr>`).join('');
+}
+
+// ============================================================
+//  TARGETS
+// ============================================================
+function renderTargets(){
+  if(!FG.length) return;
+  // Per-day targets from file, or defaults
+  const mGrp=grp(FG,r=>monthKey(r.date));
+  const mOrder=Object.keys(mGrp).sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+
+  let kpiCoex=0,kpiLam=0,kpiPvc=0,kpiWpp=0,kpiDays=0;
+  let tbody='';
+  mOrder.forEach(m=>{
+    const arr=mGrp[m];
+    const days=arr.filter(r=>r.tot_roll+r.tot_pouch>0).length||arr.length;
+    const tCoex=arr.reduce((s,r)=>s+r.tgt_coex,0), aCoex=arr.reduce((s,r)=>s+r.tot_coex,0);
+    const tLam =arr.reduce((s,r)=>s+r.tgt_lam,0),  aLam =arr.reduce((s,r)=>s+r.tot_lam,0);
+    const tPvc =arr.reduce((s,r)=>s+r.tgt_pvc,0),  aPvc =arr.reduce((s,r)=>s+r.tot_pvc,0);
+    const tWpp =arr.reduce((s,r)=>s+r.tgt_wpp,0),  aWpp =arr.reduce((s,r)=>s+r.tot_wpp,0);
+    kpiCoex+=aCoex; kpiLam+=aLam; kpiPvc+=aPvc; kpiWpp+=aWpp; kpiDays+=days;
+    const ach=(a,t)=>t?((a/t)*100):0;
+    const clr=(v)=>v>=100?'gr':v>=85?'or':'re';
+    const badge=(v)=>`<span class="badge b-${clr(v)}">${pct(v,1)}</span>`;
+    tbody+=`<tr><td><strong>${m}</strong></td>
+      <td class="r">${fmt(tCoex)}</td><td class="r">${fmt(aCoex)}</td><td class="r">${badge(ach(aCoex,tCoex))}</td>
+      <td class="r">${fmt(tLam)}</td><td class="r">${fmt(aLam)}</td><td class="r">${badge(ach(aLam,tLam))}</td>
+      <td class="r">${fmt(tPvc)}</td><td class="r">${fmt(aPvc)}</td><td class="r">${badge(ach(aPvc,tPvc))}</td>
+      <td class="r">${fmt(tWpp)}</td><td class="r">${fmt(aWpp)}</td><td class="r">${badge(ach(aWpp,tWpp))}</td>
+    </tr>`;
+  });
+  document.getElementById('tgt-body').innerHTML=tbody;
+
+  // KPIs
+  const totalTgt=[7000,15000,1500,2000].map(t=>t*kpiDays);
+  const achCoex=kpiCoex/(FG.reduce((s,r)=>s+r.tgt_coex,0)||1)*100;
+  const achLam=kpiLam/(FG.reduce((s,r)=>s+r.tgt_lam,0)||1)*100;
+  const achPvc=kpiPvc/(FG.reduce((s,r)=>s+r.tgt_pvc,0)||1)*100;
+  const achWpp=kpiWpp/(FG.reduce((s,r)=>s+r.tgt_wpp,0)||1)*100;
+  const cc=(v)=>v>=100?'gr':v>=85?'or':'re';
+  document.getElementById('tgt-kpis').innerHTML=`
+    <div class="kpi ${cc(achCoex)}"><div class="klbl">CO-EX Achievement</div><div class="kval">${pct(achCoex,1)}</div><div class="ksub">of cumulative target</div></div>
+    <div class="kpi ${cc(achLam)}"><div class="klbl">Laminate Achievement</div><div class="kval">${pct(achLam,1)}</div><div class="ksub">of cumulative target</div></div>
+    <div class="kpi ${cc(achPvc)}"><div class="klbl">PVC Achievement</div><div class="kval">${pct(achPvc,1)}</div><div class="ksub">of cumulative target</div></div>
+    <div class="kpi ${cc(achWpp)}"><div class="klbl">WPP Achievement</div><div class="kval">${pct(achWpp,1)}</div><div class="ksub">of cumulative target</div></div>`;
+
+  // Bar chart
+  const maxA=Math.max(achCoex,achLam,achPvc,achWpp,100);
+  document.getElementById('tgt-achieve-chart').innerHTML=[
+    ['CO-EX',     achCoex],
+    ['Laminate',  achLam],
+    ['PVC',       achPvc],
+    ['WPP Bags',  achWpp],
+  ].map(([l,v])=>`<div class="br"><div class="bl">${l}</div><div class="bt"><div class="bf ${v>=100?'gr':v>=85?'or':'re'}" style="width:${v/maxA*100}%"></div></div><div class="bv" style="color:var(--${v>=100?'green':v>=85?'orange':'red'})">${pct(v,1)}</div></div>`).join('');
+}
+
+function renderTgtDrilldown(){
+  if(!FG.length) return;
+  const mF=document.getElementById('tgt-month-f')?.value;
+  const proc=document.getElementById('tgt-proc-f')?.value||'coex';
+  const map={coex:{tgt:'tgt_coex',act:'tot_coex',var:'var_coex'},lam:{tgt:'tgt_lam',act:'tot_lam',var:'var_lam'},pvc:{tgt:'tgt_pvc',act:'tot_pvc',var:'var_pvc'},wpp:{tgt:'tgt_wpp',act:'tot_wpp',var:'var_wpp'}};
+  const cfg=map[proc];
+  let data=FG; if(mF) data=data.filter(r=>monthKey(r.date)===mF);
+  document.getElementById('tgt-drill-body').innerHTML=data.map(r=>{
+    const t=r[cfg.tgt],a=r[cfg.act],v=r[cfg.var];
+    const ach=t?a/t*100:0;
+    const clr=ach>=100?'gr':ach>=85?'or':'re';
+    return `<tr><td>${exDate(r.date)}</td><td class="r">${fmt(t)}</td><td class="r">${fmt(a)}</td><td class="r" style="color:var(--${v<0?'red':'green'})">${v>=0?'+':''}${fmt(v)}</td><td class="r"><span class="badge b-${clr}">${pct(ach,1)}</span></td><td><span class="badge b-${clr}">${ach>=100?'✓ Met':ach>=85?'↑ Near':'✕ Missed'}</span></td></tr>`;
+  }).join('');
+}
+
+// ============================================================
+//  TREND
+// ============================================================
+function renderTrend(){
+  const mGrp=grp(FG,r=>monthKey(r.date));
+  const mOrder=Object.keys(mGrp).sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+
+  // Avg CO-EX trend
+  const coexArr=mOrder.map(m=>({m,v:mGrp[m].reduce((s,r)=>s+(r.avg_coex||r.coex_r+r.coex_p),0)/mGrp[m].length}));
+  const maxCe=Math.max(...coexArr.map(x=>x.v),1);
+  document.getElementById('avg-coex-trend').innerHTML=coexArr.map(x=>`<div class="br"><div class="bl">${x.m}</div><div class="bt"><div class="bf bl" style="width:${x.v/maxCe*100}%"></div></div><div class="bv">${fmt(x.v,0)}</div></div>`).join('');
+
+  // Avg Laminate trend
+  const lamArr=mOrder.map(m=>({m,v:mGrp[m].reduce((s,r)=>s+(r.avg_lam||r.lam_r+r.lam_p),0)/mGrp[m].length}));
+  const maxLa=Math.max(...lamArr.map(x=>x.v),1);
+  document.getElementById('avg-lam-trend').innerHTML=lamArr.map(x=>`<div class="br"><div class="bl">${x.m}</div><div class="bt"><div class="bf pr" style="width:${x.v/maxLa*100}%"></div></div><div class="bv">${fmt(x.v,0)}</div></div>`).join('');
+
+  // Extrusion wastage 30-day avg
+  if(WD.ext?.length){
+    const extM=grp(WD.ext,r=>monthKey(r.date));
+    const extOrder=Object.keys(extM).sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+    const extArr=extOrder.map(m=>({m,v:extM[m].filter(r=>r.avg30>0).reduce((s,r,_,a)=>s+r.avg30/a.length,0)}));
+    const maxE=Math.max(...extArr.map(x=>x.v),2);
+    document.getElementById('ext-waste-trend').innerHTML=extArr.map(x=>`<div class="br"><div class="bl">${x.m}</div><div class="bt"><div class="bf ${x.v>1.8?'re':'gr'}" style="width:${x.v/maxE*100}%"></div></div><div class="bv" style="color:var(--${x.v>1.8?'red':'green'})">${pct(x.v,2)}</div></div>`).join('');
+  }
+
+  // Pouching wastage trend
+  if(WD.pou?.length){
+    const pouM=grp(WD.pou,r=>monthKey(r.date));
+    const pouOrder=Object.keys(pouM).sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+    const pouArr=pouOrder.map(m=>({m,v:pouM[m].filter(r=>r.waste_pct>0).reduce((s,r,_,a)=>s+r.waste_pct/a.length,0)}));
+    const maxP=Math.max(...pouArr.map(x=>x.v),4);
+    document.getElementById('pou-waste-trend').innerHTML=pouArr.map(x=>`<div class="br"><div class="bl">${x.m}</div><div class="bt"><div class="bf ${x.v>3?'re':'gr'}" style="width:${x.v/maxP*100}%"></div></div><div class="bv" style="color:var(--${x.v>3?'red':'green'})">${pct(x.v,2)}</div></div>`).join('');
+  }
+}
+
+// ============================================================
+//  INSIGHTS — mode-aware, reads whichever data is loaded
+// ============================================================
+function renderInsights(){
+  let alerts='', insights='<ol style="padding-left:20px">', cfo='<ol style="padding-left:20px">';
+
+  const hasFG = FG.length > 0;
+  const hasWD = Object.keys(WD).some(k => WD[k]?.length > 0);
+
+  // Guard: nothing at all loaded
+  if(!hasFG && !hasWD){
+    document.getElementById('alerts-out').innerHTML='<div class="alert a-or"><div class="ai">ℹ️</div><div>No data loaded yet. Please upload files from the Upload tab.</div></div>';
+    document.getElementById('insights-out').innerHTML='';
+    document.getElementById('cfo-out').innerHTML='';
+    return;
+  }
+
+  // ---- PRODUCTION ALERTS ----
+  if(hasFG){
+    const mGrp=grp(FG,r=>monthKey(r.date));
+    Object.entries(mGrp).forEach(([m,arr])=>{
+      const achCoex=arr.reduce((s,r)=>s+r.tot_coex,0)/(arr.reduce((s,r)=>s+r.tgt_coex,0)||1)*100;
+      const achLam =arr.reduce((s,r)=>s+r.tot_lam,0)/(arr.reduce((s,r)=>s+r.tgt_lam,0)||1)*100;
+      const achPvc =arr.reduce((s,r)=>s+r.tot_pvc,0)/(arr.reduce((s,r)=>s+r.tgt_pvc,0)||1)*100;
+      const achWpp =arr.reduce((s,r)=>s+r.tot_wpp,0)/(arr.reduce((s,r)=>s+r.tgt_wpp,0)||1)*100;
+      if(achCoex<80) alerts+=`<div class="alert a-re"><div class="ai">🚨</div><div><strong>${m} — CO-EX Below Target:</strong> Achievement ${pct(achCoex,1)} | Shortfall: ${fmt(arr.reduce((s,r)=>s+(r.tgt_coex-r.tot_coex),0))} units. Review shift efficiency.</div></div>`;
+      if(achLam<80)  alerts+=`<div class="alert a-re"><div class="ai">🚨</div><div><strong>${m} — Laminate Below Target:</strong> Achievement ${pct(achLam,1)} | Shortfall: ${fmt(arr.reduce((s,r)=>s+(r.tgt_lam-r.tot_lam),0))} units.</div></div>`;
+      if(achPvc<70)  alerts+=`<div class="alert a-or"><div class="ai">⚠️</div><div><strong>${m} — PVC Below Target:</strong> Achievement ${pct(achPvc,1)}. Check machine availability.</div></div>`;
+      if(achWpp<70)  alerts+=`<div class="alert a-or"><div class="ai">⚠️</div><div><strong>${m} — WPP Below Target:</strong> Achievement ${pct(achWpp,1)}.</div></div>`;
+    });
+    const zerodays=FG.filter(r=>r.tot_roll+r.tot_pouch===0).length;
+    if(zerodays>2) alerts+=`<div class="alert a-or"><div class="ai">⚠️</div><div><strong>${zerodays} zero-production days</strong> recorded. Classify as planned maintenance vs. unplanned downtime for capacity utilisation tracking.</div></div>`;
+  }
+
+  // ---- WASTAGE ALERTS ----
+  const deptCfg=[
+    {k:'ext', name:'Extrusion',          wp:'waste_pct', max:1.8},
+    {k:'pls', name:'Printing/Lam/Slit',  wp:'wp_slitt',  max:8},
+    {k:'pou', name:'Pouching',           wp:'waste_pct', max:3},
+    {k:'pvc', name:'PVC',                wp:'waste_pct', max:18},
+    {k:'wpp', name:'WPP',                wp:'waste_pct', max:4},
+  ];
+  deptCfg.forEach(d=>{
+    const arr=WD[d.k]; if(!arr?.length) return;
+    const valid=arr.filter(r=>!isNaN(r[d.wp]) && r[d.wp]>0);
+    if(!valid.length) return;
+    const avgWP = valid.reduce((s,r)=>s+r[d.wp],0)/valid.length;
+    const exceed = valid.filter(r=>r[d.wp]>d.max).length;
+    const exceedPct = (exceed/valid.length*100).toFixed(1);
+    const worst = Math.max(...valid.map(r=>r[d.wp]));
+    if(avgWP > d.max*1.15)
+      alerts+=`<div class="alert a-re"><div class="ai">🚨</div><div><strong>${d.name} — Critical Wastage:</strong> Avg ${pct(avgWP,2)} vs Max ${pct(d.max,1)}. Breached on <strong>${exceed}/${valid.length} days (${exceedPct}%)</strong>. Worst day: ${pct(worst,2)}. Immediate process review required.</div></div>`;
+    else if(avgWP > d.max)
+      alerts+=`<div class="alert a-re"><div class="ai">🚨</div><div><strong>${d.name} — Avg Wastage Above Norm:</strong> ${pct(avgWP,2)} vs Max ${pct(d.max,1)}. Breach on ${exceed}/${valid.length} days. Worst day: ${pct(worst,2)}.</div></div>`;
+    else if(exceed > valid.length*0.15)
+      alerts+=`<div class="alert a-or"><div class="ai">⚠️</div><div><strong>${d.name} — Frequent Breaches:</strong> Avg ${pct(avgWP,2)} is within norm but ${exceedPct}% of days exceeded max. Monitor closely — trend risk.</div></div>`;
+    else
+      alerts+=`<div class="alert a-gr"><div class="ai">✅</div><div><strong>${d.name}:</strong> Avg wastage ${pct(avgWP,2)} within max ${pct(d.max,1)}. ${exceed} breach days out of ${valid.length}.</div></div>`;
+  });
+
+  if(!alerts) alerts='<div class="alert a-gr"><div class="ai">✅</div><div>No critical alerts. All departments within wastage norms and production on track.</div></div>';
+  document.getElementById('alerts-out').innerHTML=alerts;
+
+  // ---- KEY OBSERVATIONS ----
+  // Wastage observations (always shown if data exists)
+  deptCfg.forEach(d=>{
+    const arr=WD[d.k]; if(!arr?.length) return;
+    const valid=arr.filter(r=>!isNaN(r[d.wp])&&r[d.wp]>0);
+    if(!valid.length) return;
+    const avgWP = valid.reduce((s,r)=>s+r[d.wp],0)/valid.length;
+    const exceed = valid.filter(r=>r[d.wp]>d.max).length;
+    const best   = Math.min(...valid.map(r=>r[d.wp]));
+    const worst  = Math.max(...valid.map(r=>r[d.wp]));
+    const avgPast30 = valid.slice(-30).reduce((s,r)=>s+r[d.wp],0)/Math.min(valid.length,30);
+    const trend  = avgPast30 < avgWP ? '📉 Improving' : avgPast30 > avgWP*1.05 ? '📈 Worsening' : '➡️ Stable';
+    insights+=`<li style="margin-bottom:10px">
+      <strong>${d.name} Wastage:</strong> Period avg <strong>${pct(avgWP,2)}</strong> vs max allowed ${pct(d.max,1)}.
+      Breach days: <strong>${exceed}/${valid.length}</strong> (${(exceed/valid.length*100).toFixed(1)}%).
+      Best day: ${pct(best,2)} | Worst day: ${pct(worst,2)}.
+      Last-30-day avg: ${pct(avgPast30,2)} — Trend: ${trend}.
+      ${avgWP>d.max ? `<span style="color:#c0392b">⚠ Action required — norm exceeded.</span>` : `<span style="color:#1e7a4a">Within norm.</span>`}
+    </li>`;
+  });
+
+  // Production observations
+  if(hasFG){
+    const avgCoex=FG.reduce((s,r)=>s+r.avg_coex,0)/FG.length;
+    const avgLam =FG.reduce((s,r)=>s+r.avg_lam,0)/FG.length;
+    const achCoex=FG.reduce((s,r)=>s+r.tot_coex,0)/(FG.reduce((s,r)=>s+r.tgt_coex,0)||1)*100;
+    const achLam=FG.reduce((s,r)=>s+r.tot_lam,0)/(FG.reduce((s,r)=>s+r.tgt_lam,0)||1)*100;
+    insights+=`<li style="margin-bottom:10px"><strong>CO-EX Production:</strong> Avg daily ${fmt(avgCoex,0)} units. Target achievement: <strong>${pct(achCoex,1)}</strong>. ${achCoex>=100?'<span style="color:#1e7a4a">On/above target.</span>':'<span style="color:#c0392b">Below target — review downtime and shift efficiency.</span>'}</li>`;
+    insights+=`<li style="margin-bottom:10px"><strong>Laminate Production:</strong> Avg daily ${fmt(avgLam,0)} units. Target achievement: <strong>${pct(achLam,1)}</strong>. Highest-volume process — most critical for target compliance.</li>`;
+    const rollPct=FG.reduce((s,r)=>s+r.tot_roll,0)/(FG.reduce((s,r)=>s+r.tot_roll+r.tot_pouch,0)||1)*100;
+    insights+=`<li style="margin-bottom:10px"><strong>Roll vs Pouching Split:</strong> ${pct(rollPct,1)} Roll / ${pct(100-rollPct,1)} Pouching. Monitor product-mix shift against order book requirements.</li>`;
+  }
+  insights+='</ol>';
+  document.getElementById('insights-out').innerHTML = insights || '<p style="color:var(--muted);font-size:11.5px">No observations available for loaded data.</p>';
+
+  // ---- CFO ADVISORY — mode-tailored ----
+  if(hasWD){
+    cfo+=`<li style="margin-bottom:8px"><strong>Wastage Norm Review:</strong> Max allowed norms (Extrusion: 1.8% | Pouching: 3% | PVC: 18% | WPP: 4% | Print/Lam/Slit: 8%) should be reviewed annually against rolling actuals and revised where consistently unachievable.</li>`;
+    cfo+=`<li style="margin-bottom:8px"><strong>AS-2 / Ind AS-2 — Abnormal Wastage:</strong> Days where actual wastage % significantly exceeds the max allowed norm qualify as abnormal wastage. These should <strong>NOT</strong> be included in inventory cost — must be directly expensed in P&L. Quantify department-wise for each period.</li>`;
+    cfo+=`<li style="margin-bottom:8px"><strong>GST ITC Reversal (Section 17(5)(h) CGST Act):</strong> Abnormal wastage on RM is not eligible for ITC. The department-wise breach-day data in this tool provides the evidentiary basis to quantify reversal amounts for each GST period.</li>`;
+    cfo+=`<li style="margin-bottom:8px"><strong>Scrap Recovery SOP:</strong> Formalise a written SOP covering daily scrap weighment, valuation at recoverable price, storage, and periodic sale. Recovery value should be credited against wastage cost in the monthly cost sheet.</li>`;
+  }
+  if(hasFG){
+    cfo+=`<li style="margin-bottom:8px"><strong>Production Register Integrity:</strong> Daily entries in the PARAMJEET register should be verified by shift in-charge and signed off weekly. CO-EX / Laminate / PVC / WPP target variances must be reviewed in the monthly operational review meeting.</li>`;
+    cfo+=`<li style="margin-bottom:8px"><strong>Zero-Production Day Classification:</strong> Days with nil output should be tagged as Planned Shutdown / Unplanned Downtime / Public Holiday. This enables accurate OEE (Overall Equipment Effectiveness) reporting.</li>`;
+  }
+  cfo+=`<li style="margin-bottom:8px"><strong>MIS Integration:</strong> This tool output should feed into the monthly Virtual CFO MIS report for Barflex Polyfilms. Production targets, wastage KPIs, breach trends, and department comparisons should be presented alongside financial statements for board-level review.</li>`;
+  cfo+='</ol>';
+  document.getElementById('cfo-out').innerHTML=cfo;
+}
+
+// ============================================================
+//  EXCEL EXPORT — mode-aware + month-scoped
+// ============================================================
+function exportExcel(){
+  const cfg = MODE_CONFIG[currentMode];
+  const hasFGLoaded = FG.length > 0;
+  const hasWDLoaded = Object.keys(WD).some(k=>WD[k]?.length>0);
+  if(cfg.showFG && !hasFGLoaded && cfg.showWD && !hasWDLoaded){ alert('No data loaded.'); return; }
+  if(cfg.showFG && !hasFGLoaded && !cfg.showWD){ alert('No production data loaded.'); return; }
+  if(cfg.showWD && !hasWDLoaded && !cfg.showFG){ alert('No wastage data loaded.'); return; }
+
+  const { fgData, wdData, label: scopeLabel } = getScopedData();
+  const scope = getExportScope();
+  const selMonth = getSelectedMonth();
+
+  // Validate month scope has data
+  if(scope === 'month' && !selMonth){ alert('Please select a month from the scope selector.'); return; }
+  if(scope === 'month'){
+    if(cfg.showFG && fgData.length === 0 && !cfg.showWD){ alert(`No production data found for ${selMonth}.`); return; }
+    if(cfg.showWD && !Object.values(wdData).some(a=>a?.length>0) && !cfg.showFG){ alert(`No wastage data found for ${selMonth}.`); return; }
+  }
+
+  const wb = XLSX.utils.book_new();
+  const client  = document.getElementById('ex-client').value;
+  const period  = document.getElementById('ex-period').value;
+  const prepBy  = document.getElementById('ex-by').value;
+  const rptDate = document.getElementById('ex-date').value || new Date().toISOString().slice(0,10);
+
+  // Cover
+  const coverData=[
+    ['FG Production & Wastage Analysis Report'],[''],
+    ['Client', client],
+    ['Report Period', period],
+    ['Report Scope', scope==='month' ? `Month: ${selMonth}` : 'Full Period (all loaded data)'],
+    ['Analysis Mode', MODE_CONFIG[currentMode].label],
+    ['Prepared By', prepBy],
+    ['Date', rptDate],
+    ['Firm','Maars & Associates, Chartered Accountants'],
+    ['Contact','8799999935 | Surat, Gujarat'],[''],
+    ['Contents:', MODE_CONFIG[currentMode].exportDesc],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(coverData), 'Cover');
+
+  // Daily Production — filtered
+  if(fgData.length && MODE_CONFIG[currentMode].showFG){
+    const prodData=[
+      ['Date','CO-EX (Roll)','Lam (Roll)','CO-EX (Pouch)','Lam (Pouch)','PVC','WPP','Total ROLL','Total POUCH','Grand Total',
+       'Tgt CO-EX','Act CO-EX','Var CO-EX','Tgt Lam','Act Lam','Var Lam','Tgt PVC','Act PVC','Var PVC','Tgt WPP','Act WPP','Var WPP'],
+      ...fgData.map(r=>[exDate(r.date),r.coex_r,r.lam_r,r.coex_p,r.lam_p,r.pvc,r.wpp,r.tot_roll,r.tot_pouch,r.tot_roll+r.tot_pouch,
+        r.tgt_coex,r.tot_coex,r.var_coex,r.tgt_lam,r.tot_lam,r.var_lam,r.tgt_pvc,r.tot_pvc,r.var_pvc,r.tgt_wpp,r.tot_wpp,r.var_wpp]),
+    ];
+    const ws1=XLSX.utils.aoa_to_sheet(prodData);
+    ws1['!cols']=Array(22).fill({wch:14});
+    ws1['!freeze']={xSplit:0,ySplit:1};
+    XLSX.utils.book_append_sheet(wb,ws1,'Daily Production');
+
+    // Monthly Summary — if full period, show month-wise; if month scope, show daily summary
+    const mGrp=grp(fgData,r=>monthKey(r.date));
+    const mOrder=Object.keys(mGrp).sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+    const mData=[['Month','CO-EX Total','Laminate Total','PVC Total','WPP Total','Total ROLL','Total POUCH','Grand Total','Prod Days']];
+    mOrder.forEach(m=>{
+      const arr=mGrp[m];
+      mData.push([m,
+        arr.reduce((s,r)=>s+r.coex_r+r.coex_p,0),arr.reduce((s,r)=>s+r.lam_r+r.lam_p,0),
+        arr.reduce((s,r)=>s+r.pvc,0),arr.reduce((s,r)=>s+r.wpp,0),
+        arr.reduce((s,r)=>s+r.tot_roll,0),arr.reduce((s,r)=>s+r.tot_pouch,0),
+        arr.reduce((s,r)=>s+r.tot_roll+r.tot_pouch,0),arr.filter(r=>r.tot_roll+r.tot_pouch>0).length
+      ]);
+    });
+    const ws2=XLSX.utils.aoa_to_sheet(mData);
+    ws2['!freeze']={xSplit:0,ySplit:1};
+    XLSX.utils.book_append_sheet(wb,ws2, scope==='month'?`${selMonth} — Summary`:'Monthly Summary');
+
+    // Target vs Actual
+    const tData=[['Month','Tgt CO-EX','Act CO-EX','Ach% CO-EX','Tgt Lam','Act Lam','Ach% Lam','Tgt PVC','Act PVC','Ach% PVC','Tgt WPP','Act WPP','Ach% WPP']];
+    mOrder.forEach(m=>{
+      const arr=mGrp[m];
+      const ra=(a,t)=>+(a/(t||1)*100).toFixed(1);
+      const tC=arr.reduce((s,r)=>s+r.tgt_coex,0),aC=arr.reduce((s,r)=>s+r.tot_coex,0);
+      const tL=arr.reduce((s,r)=>s+r.tgt_lam,0),aL=arr.reduce((s,r)=>s+r.tot_lam,0);
+      const tP=arr.reduce((s,r)=>s+r.tgt_pvc,0),aP=arr.reduce((s,r)=>s+r.tot_pvc,0);
+      const tW=arr.reduce((s,r)=>s+r.tgt_wpp,0),aW=arr.reduce((s,r)=>s+r.tot_wpp,0);
+      tData.push([m,tC,aC,ra(aC,tC)+'%',tL,aL,ra(aL,tL)+'%',tP,aP,ra(aP,tP)+'%',tW,aW,ra(aW,tW)+'%']);
+    });
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(tData),'Target vs Actual');
+  }
+
+  // Dept Wastage sheets — filtered by month if scope = month
+  if(MODE_CONFIG[currentMode].showWD) {
+
+    const styleCell = (ws, cellRef, opts={}) => {
+      if(!ws[cellRef]) ws[cellRef]={t:'s',v:''};
+      ws[cellRef].s = {
+        font: { bold: opts.bold||false, color:{rgb: opts.fgColor||'000000'}, sz: opts.sz||10, name:'Arial' },
+        fill: opts.bgColor ? { fgColor:{rgb:opts.bgColor}, patternType:'solid' } : undefined,
+        alignment: { horizontal: opts.align||'left', vertical:'center', wrapText:!!opts.wrap },
+        border: { top:{style:'thin',color:{rgb:'CCCCCC'}}, bottom:{style:'thin',color:{rgb:'CCCCCC'}},
+                  left:{style:'thin',color:{rgb:'CCCCCC'}}, right:{style:'thin',color:{rgb:'CCCCCC'}} }
+      };
+    };
+
+    if(wdData.ext?.length){
+      const rows = [
+        ['DATE',' QTY (3L) - PROD.','WASTAGE (3L)','INPUT (3L)','WASTAGE % (3L)','',
+         'QTY (5L) - PROD.','WASTAGE (5L)','INPUT (5L)','WASTAGE % (5L)','',
+         'TOTAL QTY','TOTAL WASTAGE (EXT)','TOTAL INPUT','TOTAL WASTAGE % (EXT)',
+         'MAX. ALLOWED WASTAGE % (EXT)','VARIANCE % (EXT)','Average % (past 30 days)','REASON'],
+        ...wdData.ext.map((r,i)=>{
+          const rowN=i+2;
+          return [exDate(r.date),r.qty3l,r.waste3l,r.input3l,
+            r.waste3l&&r.input3l?`=C${rowN}/D${rowN}*100`:0,'',
+            r.qty5l,r.waste5l,r.input5l,
+            r.waste5l&&r.input5l?`=H${rowN}/I${rowN}*100`:0,'',
+            r.tot_qty||`=B${rowN}+G${rowN}`,r.tot_waste||`=C${rowN}+H${rowN}`,
+            r.tot_input||`=D${rowN}+I${rowN}`,
+            r.waste_pct||`=IF(N${rowN}>0,M${rowN}/N${rowN}*100,0)`,
+            r.max_allowed||1.8,r.variance||`=O${rowN}-P${rowN}`,r.avg30||0,r.reason||''];
+        })
+      ];
+      const wsE=XLSX.utils.aoa_to_sheet(rows);
+      wsE['!cols']=[{wch:13},{wch:14},{wch:12},{wch:12},{wch:13},{wch:4},{wch:14},{wch:12},{wch:12},{wch:13},{wch:4},{wch:11},{wch:16},{wch:12},{wch:18},{wch:18},{wch:14},{wch:18},{wch:20}];
+      wsE['!freeze']={xSplit:0,ySplit:1};
+      XLSX.utils.book_append_sheet(wb,wsE,'WASTAGE - EXTRUSION');
+    }
+
+    if(wdData.pls?.length){
+      const rows=[
+        ['DATE','INSPECTION','','','','','','','','SLITTING','','','','','','','','','','','','','','','','','','','','',''],
+        ['DATE','','QTY (INSP)','WASTAGE (INSP)','WASTAGE % (INSP)','MAX. ALLOWED WASTAGE % (INSP)','VARIANCE % (INSP)','Average % (past 30 days)- INSP.','REMARKS',
+         '','CO-EX QTY (SLITT-CO EX)','WASTAGE (SLITT-CO EX)','TOTAL WASTAGE % (SLITT--CO EX)','MAX. ALLOWED WASTAGE % (SLITT--CO EX)','VARIANCE % (SLITT--CO EX)','Average % (past 30 days) - (SLITT--CO EX)','',
+         'LAMINATE QTY (SLITT-LAM)','WASTAGE (SLITT-LAM)','TOTAL WASTAGE % (SLITT--LAM)','MAX. ALLOWED WASTAGE % (SLITT--LAM)','VARIANCE % (SLITT--LAM)','Average % (past 30 days) - (SLITT--LAM)','',
+         'TOTAL QTY (SLITT)','TOTAL WASTAGE (SLITT)','TOTAL WASTAGE % (SLITT)','MAX. ALLOWED WASTAGE % (SLITT)','VARIANCE % (SLITT)','Average % (past 30 days) -SLITT','REMARKS'],
+        ...wdData.pls.map((r,i)=>{
+          const rowN=i+3;
+          return [exDate(r.date),'',r.qty_insp,r.waste_insp,
+            r.wp_insp||`=IF(C${rowN}>0,D${rowN}/C${rowN}*100,0)`,r.max_insp||6,
+            r.var_insp||`=E${rowN}-F${rowN}`,r.avg30_insp||0,r.remarks||'','',
+            r.qty_coex_sl,r.waste_coex_sl,r.wp_coex_sl||`=IF(K${rowN}>0,L${rowN}/K${rowN}*100,0)`,
+            r.max_coex_sl||8,r.var_coex_sl||`=M${rowN}-N${rowN}`,r.avg30_coex_sl||0,'',
+            r.qty_lam_sl,r.waste_lam_sl,r.wp_lam_sl||`=IF(R${rowN}>0,S${rowN}/R${rowN}*100,0)`,
+            r.max_lam_sl||8,r.var_lam_sl||`=T${rowN}-U${rowN}`,r.avg30_lam_sl||0,'',
+            r.tot_qty_sl||`=K${rowN}+R${rowN}`,r.tot_waste_sl||`=L${rowN}+S${rowN}`,
+            r.wp_slitt||`=IF(Y${rowN}>0,Z${rowN}/Y${rowN}*100,0)`,
+            r.max_slitt||8,r.var_slitt||`=AA${rowN}-AB${rowN}`,r.avg30_slitt||0,r.remarks||''];
+        })
+      ];
+      const wsPls=XLSX.utils.aoa_to_sheet(rows);
+      wsPls['!cols']=[{wch:13},{wch:5},{wch:13},{wch:13},{wch:15},{wch:16},{wch:14},{wch:18},{wch:15},{wch:4},{wch:18},{wch:16},{wch:18},{wch:20},{wch:16},{wch:20},{wch:4},{wch:18},{wch:16},{wch:18},{wch:20},{wch:16},{wch:20},{wch:4},{wch:14},{wch:16},{wch:16},{wch:18},{wch:14},{wch:18},{wch:15}];
+      wsPls['!merges']=[{s:{r:0,c:1},e:{r:0,c:8}},{s:{r:0,c:9},e:{r:0,c:30}}];
+      wsPls['!freeze']={xSplit:0,ySplit:2};
+      XLSX.utils.book_append_sheet(wb,wsPls,'WASTAGE- PRINTING LAMINTAION SL');
+    }
+
+    if(wdData.pou?.length){
+      const rows=[
+        ['DATE','QTY (POUCHING)','WASTAGE (POUCHING)','WASTAGE % (POUCHING)','MAX. ALLOWED WASTAGE % (POUCH)','VARIANCE % (POUCH)','Average (past 30 days)','REMARKS'],
+        ...wdData.pou.map((r,i)=>{const rowN=i+2;return[exDate(r.date),r.qty,r.waste,
+          r.waste_pct||`=IF(B${rowN}>0,C${rowN}/B${rowN}*100,0)`,r.max_allowed||3,
+          r.variance||`=D${rowN}-E${rowN}`,r.avg30||0,r.remarks||''];})
+      ];
+      const wsPou=XLSX.utils.aoa_to_sheet(rows);
+      wsPou['!cols']=[{wch:13},{wch:15},{wch:16},{wch:17},{wch:24},{wch:16},{wch:18},{wch:20}];
+      wsPou['!freeze']={xSplit:0,ySplit:1};
+      XLSX.utils.book_append_sheet(wb,wsPou,'WASTAGE - POUCHING');
+    }
+
+    if(wdData.pvc?.length){
+      const rows=[
+        ['DATE','QTY (PVC)','WASTAGE (PVC)','WASTAGE % (PVC)','MAX. ALLOWED WASTAGE % (PVC)','VARIANCE % (PVC)','Average (past 30 days)','REMARKS'],
+        ...wdData.pvc.map((r,i)=>{const rowN=i+2;return[exDate(r.date),r.qty,r.waste,
+          r.waste_pct||`=IF(B${rowN}>0,C${rowN}/B${rowN}*100,0)`,r.max_allowed||18,
+          r.variance||`=D${rowN}-E${rowN}`,r.avg30||0,r.remarks||''];})
+      ];
+      const wsPvc=XLSX.utils.aoa_to_sheet(rows);
+      wsPvc['!cols']=[{wch:13},{wch:12},{wch:13},{wch:15},{wch:22},{wch:14},{wch:18},{wch:20}];
+      wsPvc['!freeze']={xSplit:0,ySplit:1};
+      XLSX.utils.book_append_sheet(wb,wsPvc,'WASTAGE - PVC');
+    }
+
+    if(wdData.wpp?.length){
+      const rows=[
+        ['DATE','QTY (WPP)','WASTAGE (WPP)','PRODUCTION (WPP)','WASTAGE % (WPP)','MAX. ALLOWED WASTAGE % (WPP)','VARIANCE % (WPP)','Average (past 30 days)','REMARKS'],
+        ...wdData.wpp.map((r,i)=>{const rowN=i+2;return[exDate(r.date),r.qty,r.waste,r.production,
+          r.waste_pct||`=IF(D${rowN}>0,C${rowN}/D${rowN}*100,0)`,r.max_allowed||4,
+          r.variance||`=E${rowN}-F${rowN}`,r.avg30||0,r.remarks||''];})
+      ];
+      const wsWpp=XLSX.utils.aoa_to_sheet(rows);
+      wsWpp['!cols']=[{wch:13},{wch:12},{wch:13},{wch:14},{wch:14},{wch:22},{wch:14},{wch:18},{wch:20}];
+      wsWpp['!freeze']={xSplit:0,ySplit:1};
+      XLSX.utils.book_append_sheet(wb,wsWpp,'WASTAGE - WPP');
+    }
+  }
+
+  // WASTAGE KPI SUMMARY — with Inspection & Slitting split, filtered by scope
+  if(MODE_CONFIG[currentMode].showWD && Object.values(wdData).some(a=>a?.length>0)){
+    const dCfgSum=[
+      {k:'ext',name:'Extrusion',                    wp:'waste_pct', max:1.8},
+      {k:'pls',name:'Print/Lam/Slit — Inspection',  wp:'wp_insp',   max:6},
+      {k:'pls',name:'Print/Lam/Slit — CO-EX Slit',  wp:'wp_coex_sl',max:8},
+      {k:'pls',name:'Print/Lam/Slit — Lam Slit',    wp:'wp_lam_sl', max:8},
+      {k:'pls',name:'Print/Lam/Slit — Total Slit',   wp:'wp_slitt',  max:8},
+      {k:'pou',name:'Pouching',                      wp:'waste_pct', max:3},
+      {k:'pvc',name:'PVC',                           wp:'waste_pct', max:18},
+      {k:'wpp',name:'WPP Bags',                      wp:'waste_pct', max:4},
+    ];
+    const summaryData=[
+      ['DEPARTMENT-WISE WASTAGE KPI SUMMARY'],
+      [`${client}  |  ${period}`],[''],
+      ['Department','Avg Wastage %','Max Allowed %','Breach Days','Total Days','Breach %','Best Day %','Worst Day %','Last-30D Avg %','Trend','Status']
+    ];
+    dCfgSum.forEach(d=>{
+      const arr=wdData[d.k]; if(!arr?.length) return;
+      const valid=arr.filter(r=>!isNaN(r[d.wp])&&Number(r[d.wp])>0);
+      if(!valid.length) return;
+      const avgWP=valid.reduce((s,r)=>s+Number(r[d.wp]),0)/valid.length;
+      const exceed=valid.filter(r=>Number(r[d.wp])>d.max).length;
+      const best=Math.min(...valid.map(r=>Number(r[d.wp])));
+      const worst=Math.max(...valid.map(r=>Number(r[d.wp])));
+      const avg30=valid.slice(-30).reduce((s,r)=>s+Number(r[d.wp]),0)/Math.min(valid.length,30);
+      const trend=avg30<avgWP*0.97?'Improving':avg30>avgWP*1.03?'Worsening':'Stable';
+      summaryData.push([d.name,+avgWP.toFixed(2),+d.max.toFixed(1),exceed,valid.length,
+        +(exceed/valid.length*100).toFixed(1),+best.toFixed(2),+worst.toFixed(2),+avg30.toFixed(2),
+        trend,avgWP>d.max?'Above Norm':'Within Norm']);
+    });
+    summaryData.push(['']);
+    summaryData.push(['Month-wise Avg Wastage % by Department / Sub-Department']);
+    summaryData.push(['Month',...dCfgSum.map(d=>d.name)]);
+    const allMonths=[...new Set(dCfgSum.flatMap(d=>(wdData[d.k]||[]).map(r=>monthKey(r.date))))].sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+    allMonths.forEach(m=>{
+      const row=[m];
+      dCfgSum.forEach(d=>{
+        const arr=wdData[d.k]; if(!arr?.length){row.push('');return;}
+        const rows=arr.filter(r=>monthKey(r.date)===m&&!isNaN(r[d.wp])&&Number(r[d.wp])>0);
+        row.push(rows.length?+(rows.reduce((s,r)=>s+Number(r[d.wp]),0)/rows.length).toFixed(2):'');
+      });
+      summaryData.push(row);
+    });
+    const wsSumm=XLSX.utils.aoa_to_sheet(summaryData);
+    wsSumm['!cols']=[{wch:35},{wch:14},{wch:14},{wch:12},{wch:12},{wch:10},{wch:12},{wch:12},{wch:14},{wch:12},{wch:14}];
+    XLSX.utils.book_append_sheet(wb,wsSumm,'Wastage KPI Summary');
+  }
+
+  const modeTag = {production:'Production',wastage:'Wastage',both:'Production_Wastage'}[currentMode];
+  const monthTag = scope==='month' && selMonth ? `_${selMonth.replace(/\s+/g,'_')}` : '';
+  XLSX.writeFile(wb,`Barflex_${modeTag}${monthTag}_${period.replace(/\s+/g,'_')}.xlsx`);
+}
+
+// ============================================================
+//  WORD EXPORT — mode-aware + month-scoped
+// ============================================================
+function exportWord(){
+  const cfg = MODE_CONFIG[currentMode];
+  const hasFGLoaded = FG.length > 0;
+  const hasWDLoaded = Object.keys(WD).some(k=>WD[k]?.length>0);
+  if(!hasFGLoaded && !hasWDLoaded){ alert('No data loaded.'); return; }
+  if(cfg.showFG && !hasFGLoaded && !cfg.showWD){ alert('No production data loaded.'); return; }
+  if(cfg.showWD && !hasWDLoaded && !cfg.showFG){ alert('No wastage data loaded.'); return; }
+
+  const scope = getExportScope();
+  const selMonth = getSelectedMonth();
+  if(scope === 'month' && !selMonth){ alert('Please select a month.'); return; }
+
+  const { fgData, wdData, label: scopeLabel } = getScopedData();
+  const hasFG = fgData.length > 0;
+  const hasWD = Object.values(wdData).some(a=>a?.length>0);
+
+  if(scope==='month' && !hasFG && !hasWD){ alert(`No data found for ${selMonth}.`); return; }
+
+  const client  = document.getElementById('ex-client').value;
+  const period  = document.getElementById('ex-period').value;
+  const by      = document.getElementById('ex-by').value;
+  const dt      = document.getElementById('ex-date').value || new Date().toISOString().slice(0,10);
+
+  // ---- shared helpers ----
+  const dRow=(l,v)=>`<tr><td style="font-weight:bold;color:#1a3a5c;width:190px;padding:5px 10px;border-bottom:1px solid #eef1f6">${l}</td><td style="padding:5px 10px;border-bottom:1px solid #eef1f6">${v}</td></tr>`;
+  const kBox=(l,v,c='#1a3a5c')=>`<div style="flex:1;min-width:110px;border:1px solid #dde3ec;border-left:4px solid ${c};padding:10px 12px;border-radius:4px"><div style="font-size:8.5pt;color:#6b7c93;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">${l}</div><div style="font-size:15pt;font-weight:700;color:${c}">${v}</div></div>`;
+  const kRow=(...items)=>`<div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap">${items.join('')}</div>`;
+  const barRow=(l,v,max,c)=>{
+    const w=Math.min(v/max*100,100).toFixed(1);
+    return `<div style="display:flex;align-items:center;gap:10px;margin:4px 0">
+      <div style="width:160px;font-size:9.5pt;font-weight:600;color:#1e2d3d">${l}</div>
+      <div style="flex:1;background:#e8ecf4;border-radius:3px;height:14px;overflow:hidden">
+        <div style="width:${w}%;height:100%;background:${c};border-radius:3px"></div>
+      </div>
+      <div style="width:55px;text-align:right;font-size:9.5pt;font-weight:700;color:${c}">${pct(v,2)}</div>
+    </div>`;
+  };
+  const h1=(t)=>`<h1 style="font-size:16pt;color:#1a3a5c;border-bottom:3px solid #c9a84c;padding-bottom:6px;margin-top:28px;margin-bottom:10px">${t}</h1>`;
+  const h2=(t)=>`<h2 style="font-size:12pt;color:#1a3a5c;border-bottom:1px solid #dde3ec;padding-bottom:4px;margin-top:20px;margin-bottom:8px">${t}</h2>`;
+  const h3=(t)=>`<h3 style="font-size:10.5pt;color:#1a3a5c;margin-top:14px;margin-bottom:6px">${t}</h3>`;
+  const alertBox=(icon,text,bg,bl)=>`<div style="background:${bg};border-left:4px solid ${bl};border-radius:4px;padding:8px 12px;margin:5px 0;font-size:9.5pt">${icon} ${text}</div>`;
+
+  const deptCfg=[
+    {k:'ext',name:'Extrusion',         color:'#1d5fa8', wp:'waste_pct', max:1.8},
+    {k:'pls',name:'Print/Lam/Slit',    color:'#1a3a5c', wp:'wp_slitt',  max:8},
+    {k:'pou',name:'Pouching',          color:'#d97706', wp:'waste_pct', max:3},
+    {k:'pvc',name:'PVC',               color:'#c0392b', wp:'waste_pct', max:18},
+    {k:'wpp',name:'WPP Bags',          color:'#c9a84c', wp:'waste_pct', max:4},
+  ];
+
+  // ---- compute dept stats from scoped data ----
+  const deptStats = deptCfg.map(d=>{
+    const arr=wdData[d.k]; if(!arr?.length) return null;
+    const valid=arr.filter(r=>!isNaN(r[d.wp])&&r[d.wp]>0);
+    if(!valid.length) return null;
+    const avgWP = valid.reduce((s,r)=>s+r[d.wp],0)/valid.length;
+    const exceed = valid.filter(r=>r[d.wp]>d.max).length;
+    const best   = Math.min(...valid.map(r=>r[d.wp]));
+    const worst  = Math.max(...valid.map(r=>r[d.wp]));
+    const avgPast30 = valid.slice(-30).reduce((s,r)=>s+r[d.wp],0)/Math.min(valid.length,30);
+    const trend = avgPast30<avgWP*0.97?'📉 Improving':avgPast30>avgWP*1.03?'📈 Worsening':'➡️ Stable';
+    return {...d, avgWP, exceed, valid:valid.length, best, worst, avgPast30, trend};
+  }).filter(Boolean);
+
+  // ---- production stats from scoped data ----
+  let prodSec='', tgtSec='', prodSummary='';
+  if(hasFG){
+    const totalCoex=fgData.reduce((s,r)=>s+r.coex_r+r.coex_p,0);
+    const totalLam =fgData.reduce((s,r)=>s+r.lam_r+r.lam_p,0);
+    const totalPvc =fgData.reduce((s,r)=>s+r.pvc,0);
+    const totalWpp =fgData.reduce((s,r)=>s+r.wpp,0);
+    const totalRoll=fgData.reduce((s,r)=>s+r.tot_roll,0);
+    const totalPouch=fgData.reduce((s,r)=>s+r.tot_pouch,0);
+    const achCoex=fgData.reduce((s,r)=>s+r.tot_coex,0)/(fgData.reduce((s,r)=>s+r.tgt_coex,0)||1)*100;
+    const achLam =fgData.reduce((s,r)=>s+r.tot_lam,0)/(fgData.reduce((s,r)=>s+r.tgt_lam,0)||1)*100;
+    const achPvc =fgData.reduce((s,r)=>s+r.tot_pvc,0)/(fgData.reduce((s,r)=>s+r.tgt_pvc,0)||1)*100;
+    const achWpp =fgData.reduce((s,r)=>s+r.tot_wpp,0)/(fgData.reduce((s,r)=>s+r.tgt_wpp,0)||1)*100;
+    const months=[...new Set(fgData.map(r=>monthKey(r.date)))];
+    prodSummary = `${fgData.length} daily records across ${months.length} month(s)`;
+    prodSec = `
+      ${kRow(kBox('Total CO-EX',fmt(totalCoex),'#1d5fa8'),kBox('Total Laminate',fmt(totalLam),'#1a3a5c'),kBox('Total PVC',fmt(totalPvc),'#d97706'),kBox('Total WPP',fmt(totalWpp),'#c9a84c'))}
+      ${kRow(kBox('Total ROLL',fmt(totalRoll),'#1a3a5c'),kBox('Total POUCHING',fmt(totalPouch),'#1d5fa8'),kBox('Roll Share',pct(totalRoll/(totalRoll+totalPouch||1)*100,1),'#6b7c93'))}
+      <p style="font-size:9.5pt;margin:8px 0">CO-EX and Laminate are the primary production streams. Roll format accounts for <strong>${pct(totalRoll/(totalRoll+totalPouch||1)*100,1)}</strong> of total output.</p>
+      ${h3('Target Achievement Summary')}
+      <table style="width:100%;border-collapse:collapse;font-size:9.5pt;margin:8px 0">
+        <thead><tr style="background:#1a3a5c;color:white">
+          <th style="padding:6px 8px;text-align:left">Process</th>
+          <th style="padding:6px 8px;text-align:right">Target</th>
+          <th style="padding:6px 8px;text-align:right">Actual</th>
+          <th style="padding:6px 8px;text-align:right">Achievement %</th>
+          <th style="padding:6px 8px;text-align:center">Status</th>
+        </tr></thead>
+        <tbody>
+          ${[['CO-EX',fgData.reduce((s,r)=>s+r.tgt_coex,0),fgData.reduce((s,r)=>s+r.tot_coex,0),achCoex],
+             ['Laminate',fgData.reduce((s,r)=>s+r.tgt_lam,0),fgData.reduce((s,r)=>s+r.tot_lam,0),achLam],
+             ['PVC',fgData.reduce((s,r)=>s+r.tgt_pvc,0),fgData.reduce((s,r)=>s+r.tot_pvc,0),achPvc],
+             ['WPP',fgData.reduce((s,r)=>s+r.tgt_wpp,0),fgData.reduce((s,r)=>s+r.tot_wpp,0),achWpp],
+          ].map(([proc,tgt,act,ach],i)=>`<tr style="background:${i%2?'#f5f7fa':'#fff'}">
+            <td style="padding:5px 8px;font-weight:600">${proc}</td>
+            <td style="padding:5px 8px;text-align:right">${fmt(tgt)}</td>
+            <td style="padding:5px 8px;text-align:right">${fmt(act)}</td>
+            <td style="padding:5px 8px;text-align:right;font-weight:700;color:${ach>=100?'#1e7a4a':ach>=85?'#d97706':'#c0392b'}">${pct(ach,1)}</td>
+            <td style="padding:5px 8px;text-align:center;color:${ach>=100?'#1e7a4a':ach>=85?'#d97706':'#c0392b'};font-weight:700">${ach>=100?'✓ Met':ach>=85?'↑ Near':'✕ Missed'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ---- wastage section ----
+  let wasteSec='', wasteSummary='';
+  if(hasWD && deptStats.length){
+    wasteSummary = `${deptStats.length} department(s): ${deptStats.map(d=>d.name).join(', ')}`;
+    // KPI boxes
+    const wKpis = deptStats.map(d=>kBox(d.name, pct(d.avgWP,2), d.avgWP>d.max?'#c0392b':'#1e7a4a')).join('');
+
+    // Dept KPI cards table
+    const cardRows = deptStats.map((d,i)=>`
+      <tr style="background:${i%2?'#f5f7fa':'#fff'}">
+        <td style="padding:7px 10px;font-weight:700;color:#1a3a5c;border-left:4px solid ${d.avgWP>d.max?'#c0392b':'#1e7a4a'}">${d.name}</td>
+        <td style="padding:7px 10px;text-align:right;font-weight:700;color:${d.avgWP>d.max?'#c0392b':'#1e7a4a'}">${pct(d.avgWP,2)}</td>
+        <td style="padding:7px 10px;text-align:right">${pct(d.max,1)}</td>
+        <td style="padding:7px 10px;text-align:right;color:${d.exceed>d.valid*0.3?'#c0392b':'#d97706'};font-weight:700">${d.exceed} / ${d.valid}</td>
+        <td style="padding:7px 10px;text-align:right;color:#1e7a4a">${pct(d.best,2)}</td>
+        <td style="padding:7px 10px;text-align:right;color:#c0392b">${pct(d.worst,2)}</td>
+        <td style="padding:7px 10px;text-align:right">${pct(d.avgPast30,2)}</td>
+        <td style="padding:7px 10px;text-align:center">${d.trend}</td>
+        <td style="padding:7px 10px;text-align:center;font-weight:700;color:${d.avgWP>d.max?'#c0392b':'#1e7a4a'}">${d.avgWP>d.max?'⚠ Above Norm':'✓ Within Norm'}</td>
+      </tr>`).join('');
+
+    // Bar chart (simulated as text bars in word)
+    const maxBar = Math.max(...deptStats.map(d=>Math.max(d.avgWP, d.max)));
+    const barRows = deptStats.map(d=>`
+      ${barRow(d.name+' (Actual)', d.avgWP, maxBar, d.avgWP>d.max?'#c0392b':'#1d5fa8')}
+      ${barRow('└ Max Allowed', d.max, maxBar, '#cccccc')}`).join('');
+
+    // Monthly wastage summary table — scoped
+    const allMonths=[...new Set(deptStats.flatMap(d=>(wdData[d.k]||[]).map(r=>monthKey(r.date))))].sort((a,b)=>new Date('1 '+a)-new Date('1 '+b));
+    const mWasteRows = allMonths.map((m,i)=>{
+      const cells = deptStats.map(d=>{
+        const arr=wdData[d.k]; if(!arr?.length) return '<td style="text-align:right;padding:5px 8px">—</td>';
+        const rows=arr.filter(r=>monthKey(r.date)===m&&r[d.wp]>0&&!isNaN(r[d.wp]));
+        if(!rows.length) return '<td style="text-align:right;padding:5px 8px">—</td>';
+        const avg=rows.reduce((s,r)=>s+r[d.wp],0)/rows.length;
+        return `<td style="text-align:right;padding:5px 8px;font-weight:600;color:${avg>d.max?'#c0392b':'#1e7a4a'}">${pct(avg,2)}</td>`;
+      }).join('');
+      return `<tr style="background:${i%2?'#f5f7fa':'#fff'}"><td style="padding:5px 8px;font-weight:600">${m}</td>${cells}</tr>`;
+    }).join('');
+
+    wasteSec = `
+      ${h3('Department KPI Summary')}
+      <table style="width:100%;border-collapse:collapse;font-size:9pt;margin:8px 0">
+        <thead><tr style="background:#1a3a5c;color:white">
+          <th style="padding:6px 8px">Department</th>
+          <th style="padding:6px 8px;text-align:right">Avg %</th>
+          <th style="padding:6px 8px;text-align:right">Max %</th>
+          <th style="padding:6px 8px;text-align:right">Breach Days</th>
+          <th style="padding:6px 8px;text-align:right">Best Day</th>
+          <th style="padding:6px 8px;text-align:right">Worst Day</th>
+          <th style="padding:6px 8px;text-align:right">Last-30D Avg</th>
+          <th style="padding:6px 8px;text-align:center">Trend</th>
+          <th style="padding:6px 8px;text-align:center">Status</th>
+        </tr></thead>
+        <tbody>${cardRows}</tbody>
+      </table>
+      ${h3('Wastage % vs Max Allowed — Visual Comparison')}
+      <div style="margin:10px 0;padding:12px;background:#f9fafb;border:1px solid #e2e8f0;border-radius:4px">${barRows}</div>
+      ${h3('Month-wise Dept Wastage % Summary')}
+      <table style="width:100%;border-collapse:collapse;font-size:8.5pt;margin:8px 0">
+        <thead><tr style="background:#1a3a5c;color:white">
+          <th style="padding:5px 8px">Month</th>
+          ${deptStats.map(d=>`<th style="padding:5px 8px;text-align:right">${d.name}</th>`).join('')}
+        </tr></thead>
+        <tbody>${mWasteRows}</tbody>
+      </table>`;
+  }
+
+  // ---- alerts section ----
+  let alertsSec='';
+  deptStats.forEach(d=>{
+    const exceedPct=(d.exceed/d.valid*100).toFixed(1);
+    if(d.avgWP>d.max*1.15) alertsSec+=alertBox('🚨',`<strong>${d.name} — Critical:</strong> Avg ${pct(d.avgWP,2)} vs Max ${pct(d.max,1)}. Breach on ${d.exceed}/${d.valid} days (${exceedPct}%). Worst: ${pct(d.worst,2)}.`,'#fee2e2','#c0392b');
+    else if(d.avgWP>d.max) alertsSec+=alertBox('🚨',`<strong>${d.name} — Above Norm:</strong> Avg ${pct(d.avgWP,2)} vs Max ${pct(d.max,1)}. Breach on ${d.exceed}/${d.valid} days.`,'#fee2e2','#c0392b');
+    else if(d.exceed>d.valid*0.15) alertsSec+=alertBox('⚠️',`<strong>${d.name} — Frequent Breaches:</strong> Avg ${pct(d.avgWP,2)} OK but ${exceedPct}% of days exceeded max. Monitor trend.`,'#fef3c7','#d97706');
+    else alertsSec+=alertBox('✅',`<strong>${d.name}:</strong> Avg ${pct(d.avgWP,2)} — Within norm (Max ${pct(d.max,1)}). ${d.exceed} breach days out of ${d.valid}.`,'#d1fae5','#1e7a4a');
+  });
+  if(hasFG){
+    const zerodays=FG.filter(r=>r.tot_roll+r.tot_pouch===0).length;
+    if(zerodays>2) alertsSec+=alertBox('⚠️',`<strong>${zerodays} zero-production days</strong> recorded. Classify as planned/unplanned downtime for OEE reporting.`,'#fef3c7','#d97706');
+  }
+  if(!alertsSec) alertsSec=alertBox('✅','No critical alerts. All departments within wastage norms and production on track.','#d1fae5','#1e7a4a');
+
+  // ---- key observations ----
+  let obsSec='<ol style="font-size:9.5pt;line-height:1.8;padding-left:20px">';
+  deptStats.forEach(d=>{
+    obsSec+=`<li style="margin-bottom:6px"><strong>${d.name}:</strong> Period avg <strong>${pct(d.avgWP,2)}</strong> vs max ${pct(d.max,1)}. Breach days: ${d.exceed}/${d.valid} (${(d.exceed/d.valid*100).toFixed(1)}%). Best: ${pct(d.best,2)}, Worst: ${pct(d.worst,2)}. Last-30D avg: ${pct(d.avgPast30,2)} — ${d.trend}. ${d.avgWP>d.max?'<strong style="color:#c0392b">Above norm — action required.</strong>':'<span style="color:#1e7a4a">Within norm.</span>'}</li>`;
+  });
+  if(hasFG){
+    const achCoex=FG.reduce((s,r)=>s+r.tot_coex,0)/(FG.reduce((s,r)=>s+r.tgt_coex,0)||1)*100;
+    const achLam =FG.reduce((s,r)=>s+r.tot_lam,0)/(FG.reduce((s,r)=>s+r.tgt_lam,0)||1)*100;
+    obsSec+=`<li style="margin-bottom:6px"><strong>CO-EX:</strong> Overall achievement <strong>${pct(achCoex,1)}</strong> of cumulative target. ${achCoex>=100?'On track.':'Review shift efficiency and downtime.'}</li>`;
+    obsSec+=`<li style="margin-bottom:6px"><strong>Laminate:</strong> Overall achievement <strong>${pct(achLam,1)}</strong> of cumulative target. Highest-volume process.</li>`;
+  }
+  obsSec+='</ol>';
+
+  // ---- CFO notes ----
+  let cfoSec='<ol style="font-size:9.5pt;line-height:1.8;padding-left:20px">';
+  if(hasWD){
+    cfoSec+=`<li style="margin-bottom:6px"><strong>Wastage Norm Review:</strong> Max allowed norms (Extrusion: 1.8% | Pouching: 3% | PVC: 18% | WPP: 4% | PLS: 8%) should be reviewed annually against rolling actuals and revised where consistently unachievable.</li>`;
+    cfoSec+=`<li style="margin-bottom:6px"><strong>AS-2 / Ind AS-2 — Abnormal Wastage:</strong> Days where actual % significantly exceeds the max norm qualify as abnormal wastage — must be expensed in P&amp;L directly, not included in inventory cost. Quantify department-wise each period.</li>`;
+    cfoSec+=`<li style="margin-bottom:6px"><strong>GST ITC Reversal (Section 17(5)(h) CGST Act):</strong> RM used in abnormal wastage is not eligible for ITC. Use breach-day data from this report to quantify reversal per GST period.</li>`;
+    cfoSec+=`<li style="margin-bottom:6px"><strong>Scrap Recovery SOP:</strong> Formalise daily scrap weighment, valuation, storage and periodic sale process. Net recovery to be credited against wastage cost in the monthly cost sheet.</li>`;
+  }
+  if(hasFG){
+    cfoSec+=`<li style="margin-bottom:6px"><strong>Production Register Integrity:</strong> Daily PARAMJEET entries to be verified by shift in-charge and signed off weekly. Target variances to be reviewed in monthly operational meetings.</li>`;
+    cfoSec+=`<li style="margin-bottom:6px"><strong>Zero-Production Day Classification:</strong> Nil-output days must be tagged Planned Shutdown / Unplanned Downtime / Holiday for accurate OEE tracking.</li>`;
+  }
+  cfoSec+=`<li style="margin-bottom:6px"><strong>MIS Integration:</strong> This report output should feed into the monthly Virtual CFO MIS for Barflex Polyfilms — production, wastage KPIs, breach trends, and department comparisons to be presented alongside financial statements for board review.</li>`;
+  cfoSec+='</ol>';
+
+  // ---- assemble full HTML ----
+  const modeTitle={production:'Production Analysis',wastage:'Wastage Analysis',both:'Production & Wastage Analysis'}[currentMode];
+  const summaryLine = [hasFG?prodSummary:'', hasWD?wasteSummary:''].filter(Boolean).join(' | ');
+  const scopeTag = scope==='month' && selMonth ? `_${selMonth.replace(/\s+/g,'_')}` : '';
+
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+  body{font-family:Arial,sans-serif;font-size:10.5pt;color:#000;margin:2cm;line-height:1.5}
+  h1{font-size:16pt;color:#1a3a5c;border-bottom:3px solid #c9a84c;padding-bottom:6px;margin:0 0 12px}
+  h2{font-size:12pt;color:#1a3a5c;border-bottom:1px solid #dde3ec;padding-bottom:4px;margin:20px 0 8px}
+  h3{font-size:10.5pt;color:#1a3a5c;margin:14px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:9pt;margin:8px 0}
+  th{background:#1a3a5c;color:white;padding:6px 8px;text-align:left}
+  td{padding:5px 8px;border-bottom:1px solid #eef1f6}
+  .footer{margin-top:30px;border-top:1px solid #dde3ec;padding-top:10px;font-size:8pt;color:#6b7c93;text-align:center}
+</style></head><body>
+
+<h1>FG ${modeTitle} Report — ${client}</h1>
+<table style="margin-bottom:14px"><tbody>
+  ${dRow('Client / Entity',client)}
+  ${dRow('Report Period',period)}
+  ${dRow('Analysis Mode',cfg.label)}
+  ${dRow('Report Scope', scope==='month'?`Month: ${selMonth}`:'Full Period (all loaded data)')}
+  ${dRow('Data Coverage',summaryLine)}
+  ${dRow('Prepared By',`${by} | Maars &amp; Associates, Chartered Accountants`)}
+  ${dRow('Contact','8799999935 | Surat, Gujarat')}
+  ${dRow('Report Date',dt)}
+</tbody></table>
+
+${hasFG ? `${h1('1. Production Analysis')}${prodSec}` : ''}
+
+${hasWD ? `${h1(hasFG?'2. Department-wise Wastage Analysis':'1. Department-wise Wastage Analysis')}${wasteSec}` : ''}
+
+${h1(hasFG && hasWD ? '3.' : '2.') + ' Risk Alerts'}
+${alertsSec}
+
+${h1(hasFG && hasWD ? '4.' : '3.') + ' Key Observations'}
+${obsSec}
+
+${h1(hasFG && hasWD ? '5.' : '4.') + ' Statutory Observations & CFO Recommendations'}
+${cfoSec}
+
+<div class="footer">${by} | Maars &amp; Associates, Chartered Accountants | 8799999935 | Surat, Gujarat<br>
+<em>For internal management use only. This report is based on data provided and does not constitute a statutory audit, cost audit certification, or legal opinion.</em></div>
+</body></html>`;
+
+  const blob=new Blob([html],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=`Barflex_${{production:'Production',wastage:'Wastage',both:'Production_Wastage'}[currentMode]}${scopeTag}_Report_${period.replace(/\s+/g,'_')}.doc`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ============================================================
+//  MODE SELECTOR
+// ============================================================
+let currentMode = 'production'; // 'production' | 'wastage' | 'both'
+
+const MODE_CONFIG = {
+  production: {
+    label: 'Production Only',
+    desc: 'Tabs shown: Production · Target vs Actual · Monthly Trend · Insights · Export',
+    notice: 'ℹ️ <strong>Mode: Production Only.</strong> Upload the <strong>FINISHED_GOODS_REPORT</strong> (PARAMJEET sheet). Change the Processing Mode above to also include wastage analysis.',
+    showFG: true, showWD: false,
+    tabs: { production:true, wastage:false, targets:true, trend:true, insights:true, export:true },
+    exportDesc: 'Daily Production Register · Monthly Summary · Target vs Actual (all 4 processes) · Monthly Trend',
+    outputRows: [
+      ['📊 Production Dashboard','CO-EX, Laminate, PVC, WPP totals | Roll vs Pouching split | Process-wise bar charts'],
+      ['🎯 Target vs Actual','Monthly & daily achievement % for all 4 processes with variance flags'],
+      ['📈 Monthly Trend','Avg daily production trend by process across all months'],
+      ['💡 Insights & Alerts','Underperformance alerts, zero-production days, CFO observations'],
+      ['📤 Excel Export','3 sheets: Daily Production Register, Monthly Summary, Target vs Actual'],
+      ['📤 Word Export','Production-focused management report with statutory notes'],
+    ]
+  },
+  wastage: {
+    label: 'Wastage Only',
+    desc: 'Tabs shown: Wastage — Dept-wise · Monthly Trend · Insights · Export',
+    notice: 'ℹ️ <strong>Mode: Wastage Only.</strong> Upload the <strong>WASTE_DATA_DEPARTMENT_WISE</strong> file. Change the Processing Mode above to also include production analysis.',
+    showFG: false, showWD: true,
+    tabs: { production:false, wastage:true, targets:false, trend:true, insights:true, export:true },
+    exportDesc: 'Dept-wise Wastage (all 5 depts) · Monthly Wastage Summary · Breach Day Analysis',
+    outputRows: [
+      ['⚠️ Wastage Dashboard','Dept-wise avg %, max allowed, breach day count, best/worst day per dept'],
+      ['📊 Dept Detail Tables','Day-wise drilldown for Extrusion · Print/Lam/Slit · Pouching · PVC · WPP'],
+      ['📅 Monthly Summary','Month-wise avg wastage % vs max allowed across all departments'],
+      ['📈 Trend','Extrusion 30-day rolling avg trend · Pouching wastage trend'],
+      ['💡 Insights & Alerts','Breach alerts by dept, abnormal wastage flags, CFO observations'],
+      ['📤 Excel Export','5 dept sheets + Monthly Wastage Summary'],
+      ['📤 Word Export','Wastage-focused management report: dept analysis, statutory notes (AS-2, ITC)'],
+    ]
+  },
+  both: {
+    label: 'Production + Wastage',
+    desc: 'Tabs shown: All 7 tabs — full combined analysis',
+    notice: 'ℹ️ <strong>Mode: Production + Wastage (Combined).</strong> Upload both <strong>FINISHED_GOODS_REPORT</strong> and <strong>WASTE_DATA_DEPARTMENT_WISE</strong> for complete analysis.',
+    showFG: true, showWD: true,
+    tabs: { production:true, wastage:true, targets:true, trend:true, insights:true, export:true },
+    exportDesc: 'All sheets: Daily Production + Monthly Summary + Target vs Actual + All 5 Dept Wastage Sheets',
+    outputRows: [
+      ['🏭 Production Dashboard','Complete production analysis: process-wise, roll/pouching, monthly trend'],
+      ['⚠️ Wastage Dashboard','All 5 departments: avg %, breach analysis, dept-wise KPI cards'],
+      ['🎯 Target vs Actual','Monthly & daily achievement for CO-EX, Laminate, PVC, WPP'],
+      ['📅 Monthly Trend','Production trend + Extrusion & Pouching wastage trend side-by-side'],
+      ['💡 Combined Insights','Cross-analysis: high-production + high-wastage risk flags, CFO notes'],
+      ['📤 Excel (8 sheets)','Cover + Daily Production + Monthly + Targets + 5 Dept Wastage'],
+      ['📤 Word Report','Full management report: production + wastage + targets + statutory + recommendations'],
+    ]
+  }
+};
+
+function setMode(mode) {
+  currentMode = mode;
+  const cfg = MODE_CONFIG[mode];
+
+  // Update mode buttons
+  ['prod','waste','both'].forEach(m => document.getElementById('mode-'+m).classList.remove('selected'));
+  const btnMap = {production:'prod', wastage:'waste', both:'both'};
+  document.getElementById('mode-'+btnMap[mode]).classList.add('selected');
+
+  // Update description
+  document.getElementById('mode-desc').textContent = cfg.desc;
+
+  // Update notice
+  document.getElementById('upload-notice').innerHTML = cfg.notice;
+
+  // Show/hide upload panels
+  document.getElementById('panel-fg').style.display = cfg.showFG ? 'block' : 'none';
+  document.getElementById('panel-wd').style.display = cfg.showWD ? 'block' : 'none';
+
+  // Show/hide tabs
+  const tabMap = { production:'.tab-prod', wastage:'.tab-waste' };
+  document.querySelectorAll('.tab-prod').forEach(t => t.style.display = cfg.tabs.production ? '' : 'none');
+  document.querySelectorAll('.tab-waste').forEach(t => t.style.display = cfg.tabs.wastage ? '' : 'none');
+
+  // Update output preview
+  const rows = cfg.outputRows.map(([label,desc]) =>
+    `<tr><td style="font-weight:700;color:var(--primary);padding:6px 10px;white-space:nowrap">${label}</td><td style="padding:6px 10px;color:var(--text);font-size:11.5px">${desc}</td></tr>`
+  ).join('');
+  document.getElementById('mode-output-content').innerHTML = `
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Selected mode: <strong style="color:var(--primary)">${cfg.label}</strong> — the following analysis tabs and export outputs will be generated:</p>
+    <div class="tw"><table><thead><tr><th>Output</th><th>What's Included</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">📤 <strong>Export:</strong> ${cfg.exportDesc}</p>`;
+
+  // If currently on a hidden tab, go back to upload
+  const activeTab = document.querySelector('.sec.active')?.id?.replace('tab-','');
+  const visible = cfg.tabs[activeTab];
+  if (activeTab && activeTab !== 'upload' && activeTab !== 'export' && activeTab !== 'insights' && !visible) {
+    sw('upload');
+  }
+
+  // Reset cleared data for mode-only reload
+  if (mode === 'production') { WD = {}; document.getElementById('wd-status').textContent = ''; }
+  if (mode === 'wastage')    { FG = [];  document.getElementById('fg-status').textContent = ''; }
+}
+
+// ============================================================
+//  TAB SWITCH
+// ============================================================
+function sw(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const tabOrder = ['upload','production','wastage','targets','trend','insights','export'];
+  const allTabs = document.querySelectorAll('.tab');
+  // Match by onclick text content position
+  allTabs.forEach(t => { if(t.getAttribute('onclick')===`sw('${id}')`) t.classList.add('active'); });
+  if(id!=='upload') renderAll();
+}
+
+// Init mode output preview on load
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('ex-date').value = new Date().toISOString().slice(0,10);
+  setMode('production');
+});
+</script>
+</body>
+</html>
